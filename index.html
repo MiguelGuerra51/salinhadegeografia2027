@@ -3,1754 +3,249 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>Salinha de Geografia 2027 - Prof. Miguel Guerra</title>
-  <style>
-    :root {
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --primary: #0f4c5c;
-      --primary-dark: #0b3b47;
-      --primary-soft: #e6f2f5;
-      --header: #0f172a;
-      --danger: #b91c1c;
-      --danger-soft: #fee2e2;
-      --success: #15803d;
-      --success-soft: #dcfce7;
-      --gold: #b45309;
-      --gold-soft: #fef3c7;
-      --text: #334155;
-      --heading: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; }
-    .container { max-width: 1080px; margin: 0 auto; padding: 20px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-    }
-    h1, h2, h3, h4 { color: var(--heading); margin-bottom: 8px; }
-    p { line-height: 1.5; }
-    .muted { color: var(--muted); font-size: 0.9rem; }
-    input, select, textarea {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
-      border-radius: 8px; margin-top: 6px; margin-bottom: 12px; font-size: 0.95rem;
-      color: var(--heading); background: #fff;
-    }
-    input[type="file"] { padding: 8px; font-size: 0.85rem; background: var(--bg); border-style: dashed; }
-    input[type="checkbox"], input[type="radio"] { width: auto; margin: 0; accent-color: var(--primary); cursor: pointer; }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
-    .check-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.92rem; color: var(--heading); font-weight: 500; cursor: pointer; }
-    .turmas-box { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-top: 6px; margin-bottom: 14px; background: var(--bg); }
-    .turmas-box .check-row:last-child { margin-bottom: 0; }
-    button, .btn-link {
-      background: var(--primary); color: #fff; border: none; border-radius: 8px;
-      padding: 10px 16px; font-size: 0.95rem; font-weight: 600; cursor: pointer;
-      text-decoration: none; display: inline-block; transition: background 0.15s ease;
-    }
-    button:hover, .btn-link:hover { background: var(--primary-dark); }
-    button:disabled { opacity: 0.65; cursor: not-allowed; }
-    button.secondary, .btn-link.secondary { background: #e2e8f0; color: var(--heading); }
-    button.secondary:hover, .btn-link.secondary:hover { background: #cbd5e1; }
-    button.danger { background: var(--danger); }
-    button.danger:hover { background: #991b1b; }
-    button.success, .btn-link.success { background: var(--success); }
-    button.success:hover, .btn-link.success:hover { background: #166534; }
-    button.wpp, .btn-link.wpp { background: #16a34a; color: #fff; }
-    button.wpp:hover, .btn-link.wpp:hover { background: #15803d; }
-    button.sm, .btn-link.sm { padding: 6px 12px; font-size: 0.85rem; }
-    button.preview-btn { background: #0ea5e9; color: #0f172a; }
-    button.preview-btn:hover { background: #38bdf8; }
-    .header {
-      background: var(--header); color: #fff; padding: 14px 20px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-      border-bottom: 3px solid var(--primary);
-    }
-    .header h1 { font-size: 1.15rem; margin: 0; color: #fff; }
-    .preview-banner {
-      background: var(--gold-soft); color: var(--gold); border: 1px solid #fde68a;
-      border-radius: 10px; padding: 12px 14px; margin-bottom: 14px;
-      font-size: 0.9rem; font-weight: 600;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-    }
-    .preview-banner select { width: auto; margin: 0; padding: 6px 10px; font-size: 0.85rem; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    .tabs button { background: #e2e8f0; color: var(--heading); }
-    .tabs button.active { background: var(--primary); color: #fff; }
-    .auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-    .auth-tabs button { flex: 1; background: #e2e8f0; color: var(--heading); }
-    .auth-tabs button.active { background: var(--primary); color: #fff; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; margin-bottom: 14px; }
-    .kpi-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--bg); }
-    .kpi-card .lbl { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
-    .kpi-card .val { font-size: 1.25rem; font-weight: 800; color: var(--heading); margin-top: 4px; }
-    .kpi-card.ok { border-color: #86efac; background: #f0fdf4; }
-    .kpi-card.warn { border-color: #fde68a; background: #fffbeb; }
-    .kpi-card.err { border-color: #fca5a5; background: #fef2f2; }
-    .kpi-card.blue { border-color: #7dd3fc; background: #f0f9ff; }
-
-    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
-    .badge.pago, .badge.ativo { background: var(--success-soft); color: var(--success); }
-    .badge.pendente, .badge.atrasado { background: var(--danger-soft); color: var(--danger); }
-    .badge.degustacao, .badge.vencendo { background: var(--gold-soft); color: var(--gold); }
-    .badge.modulo-ok { background: var(--success-soft); color: var(--success); }
-    .badge.xp { background: var(--primary-soft); color: var(--primary); }
-
-    .mural-destaque {
-      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-      border: 1px solid #fcd34d; border-left: 6px solid #d97706;
-      border-radius: 14px; padding: 16px 18px; margin-bottom: 16px;
-    }
-    .mural-destaque h3 { color: #92400e; margin-bottom: 4px; }
-    .alerta-vencimento {
-      background: #fff7ed; border: 1px solid #fdba74; border-left: 6px solid #ea580c;
-      border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; color: #7c2d12;
-    }
-    .alerta-bemol {
-      background: #fef2f2; border: 1px solid #fca5a5; border-left: 6px solid var(--danger);
-      border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; color: #7f1d1d;
-    }
-    .meta-box {
-      background: #f0fdf4; border: 1px solid #86efac; border-radius: 12px;
-      padding: 14px; margin-top: 10px;
-    }
-    .meta-box.pendente { background: #f8fafc; border-color: #cbd5e1; }
-    .chips-modulos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -4px; margin-bottom: 12px; }
-    .chip-mod {
-      background: var(--primary-soft); color: var(--primary-dark); border: 1px solid #bae6fd;
-      border-radius: 999px; padding: 4px 10px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
-    }
-    .chip-mod:hover { background: #bae6fd; }
-    .editais-grid-box { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--bg); margin-bottom: 14px; }
-    .gamify-card {
-      background: linear-gradient(135deg, #0f172a 0%, #0f4c5c 100%);
-      color: #fff; border: none; padding: 20px; border-radius: 14px; margin-bottom: 16px;
-    }
-    .gamify-card h3 { color: #fff; margin-bottom: 4px; }
-    .gamify-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 14px 0; }
-    .stat-box { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 10px; padding: 10px 12px; }
-    .stat-label { font-size: 0.78rem; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.04em; }
-    .stat-val { font-size: 1.25rem; font-weight: 700; margin-top: 2px; }
-    .progress-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 8px; }
-    .gamify-card .progress-track { background: rgba(255, 255, 255, 0.22); height: 12px; }
-    .progress-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.35s ease; }
-    .gamify-card .progress-fill { background: #38bdf8; }
-    .progress-fill.done { background: var(--success); }
-    .conquistas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-    .conquista {
-      font-size: 0.8rem; font-weight: 600; padding: 5px 10px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12); color: rgba(255, 255, 255, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-    }
-    .conquista.unlocked { background: var(--gold-soft); color: var(--gold); border-color: #fde68a; }
-    .visao-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 16px; }
-    .ranking-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
-    .ranking-item:last-child { border-bottom: none; }
-    .ranking-pos { font-weight: 800; color: var(--primary); min-width: 28px; }
-    .catalogo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 12px; }
-    .capa-card {
-      border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
-      background: #fff; display: flex; flex-direction: column;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05); transition: transform 0.15s ease, box-shadow 0.15s ease;
-      cursor: pointer;
-    }
-    .capa-card:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08); }
-    .capa-card.locked { opacity: 0.85; border-style: dashed; }
-    .capa-card.done { border-color: #86efac; }
-    .capa-img { width: 100%; height: 140px; object-fit: cover; display: block; background: #0f172a; }
-    .capa-corpo { padding: 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
-    .capa-titulo { font-size: 1.05rem; font-weight: 800; color: var(--heading); margin: 0; }
-    .breadcrumb-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
-    .edital-box { margin-top: 10px; padding: 9px 12px; border-radius: 8px; background: #f1f5f9; border-left: 3px solid #0284c7; font-size: 0.85rem; color: var(--heading); line-height: 1.5; }
-    .edital-box strong { color: #0369a1; }
-    .edital-linha { margin-top: 2px; }
-    .bloco-trilha { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 12px; background: #f8fafc; }
-    .bloco-trilha.ok { border-color: #86efac; background: #f0fdf4; }
-    .bloco-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
-    .lista-acertos-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
-    .lista-acertos-row input { width: 90px; margin: 0; padding: 7px 10px; }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    iframe { width: 100%; aspect-ratio: 16 / 9; border: none; border-radius: 8px; margin-top: 10px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
-    th { color: var(--heading); background: var(--bg); }
-    .hidden { display: none !important; }
-    .msg { padding: 10px 12px; border-radius: 8px; margin-top: 10px; font-size: 0.9rem; }
-    .msg.err { background: var(--danger-soft); color: var(--danger); }
-    .msg.ok { background: var(--success-soft); color: var(--success); }
-    .pdf-link { display: inline-block; color: var(--primary); font-weight: 600; text-decoration: none; font-size: 0.9rem; }
-    .pdf-link:hover { text-decoration: underline; }
-    .editor-box { border: 1px solid var(--primary); background: var(--primary-soft); border-radius: 10px; padding: 14px; margin-top: 14px; }
-    .modulo-bloco-admin { border: 1px solid #cbd5e1; border-left: 5px solid var(--primary); border-radius: 12px; margin-bottom: 16px; background: #fff; padding: 16px; }
-  </style>
+  <title>Salinha de Geografia 2027</title>
+  <meta name="theme-color" content="#1d4ed8" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-
-  <!-- TELA DE LOGIN / CADASTRO -->
-  <div id="loginView" class="container" style="max-width: 460px; margin-top: 40px;">
-    <div id="loginMuralDestaque" class="mural-destaque hidden">
-      <h3>📢 Mural da Salinha</h3>
-      <p id="loginMuralTexto" style="font-size: 0.92rem; color: #78350f;"></p>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">SG</span>
+      <div>
+        <h1>Salinha de Geografia 2027</h1>
+        <small id="header-subtitle">Prof. Miguel Guerra</small>
+      </div>
     </div>
+    <div class="topbar-actions" id="topbar-actions" hidden>
+      <span id="user-badge" class="pill"></span>
+      <button id="btn-logout" class="btn btn-ghost">Sair</button>
+    </div>
+  </header>
 
-    <div class="card">
-      <h2>Salinha de Geografia 2027</h2>
-      <p class="muted" style="margin-bottom: 16px;">Prof. Miguel Guerra — Acesso à Plataforma</p>
+  <main class="container">
+    <div id="toast" class="toast" hidden></div>
 
-      <div class="auth-tabs">
-        <button type="button" id="tabLoginBtn" class="active">Entrar</button>
-        <button type="button" id="tabRegisterBtn">Criar conta</button>
+    <!-- AUTENTICAÇÃO -->
+    <section id="view-auth" class="card auth-card">
+      <div class="mural-box">
+        <strong>Mural 2027:</strong>
+        <p id="mural-text">Carregando avisos da Salinha...</p>
       </div>
 
-      <form id="loginForm">
-        <label for="loginEmail">E-mail</label>
-        <input type="email" id="loginEmail" placeholder="seuemail@gmail.com" required autocomplete="email" />
-        <label for="loginSenha">Senha</label>
-        <input type="password" id="loginSenha" placeholder="••••••••" required autocomplete="current-password" />
-        <button type="submit" id="btnLogin" style="width: 100%;">Entrar</button>
+      <div class="tabs">
+        <button class="tab-btn active" data-auth-tab="login">Entrar</button>
+        <button class="tab-btn" data-auth-tab="register">Criar conta</button>
+      </div>
+
+      <form id="form-login" class="form-stack">
+        <label>E-mail
+          <input type="email" id="login-email" required placeholder="seu@email.com" />
+        </label>
+        <label>Senha
+          <input type="password" id="login-pass" required placeholder="Sua senha" />
+        </label>
+        <button type="submit" class="btn btn-primary">Entrar na plataforma</button>
       </form>
 
-      <form id="registerForm" class="hidden" autocomplete="off">
-        <label for="regNome">Nome Completo</label>
-        <input type="text" id="regNome" placeholder="Seu nome completo" required autocomplete="off" />
-        <label for="regCpf">CPF (apenas 1 conta por CPF)</label>
-        <input type="text" id="regCpf" placeholder="000.000.000-00" maxlength="14" inputmode="numeric" required autocomplete="off" />
-        <label for="regWhatsapp">WhatsApp (com DDD — obrigatório para avisos)</label>
-        <input type="tel" id="regWhatsapp" placeholder="(92) 99999-9999" inputmode="tel" required autocomplete="off" />
-        <label for="regTurma">Turma / Curso</label>
-        <select id="regTurma" required>
-          <option value="PSC/SIS - Etapa 1">PSC/SIS — Etapa 1</option>
-          <option value="PSC/SIS - Etapa 2">PSC/SIS — Etapa 2</option>
-          <option value="PSC/SIS - Etapa 3">PSC/SIS — Etapa 3</option>
-          <option value="Vestibular Geral">Vestibular Geral (MACRO, PSI, ENEM, UERR, UFRR)</option>
-        </select>
-        <label for="regEmail">E-mail</label>
-        <input type="email" id="regEmail" placeholder="seuemail@gmail.com" required autocomplete="off" />
-        <label for="regSenha">Senha (mínimo 6 caracteres)</label>
-        <input type="password" id="regSenha" placeholder="Crie sua senha" minlength="6" required autocomplete="new-password" />
-        <button type="submit" id="btnRegister" class="success" style="width: 100%;">Criar minha conta</button>
+      <form id="form-register" class="form-stack" hidden>
+        <label>Nome completo
+          <input type="text" id="reg-nome" required placeholder="Ex.: Maria Clara Silva" />
+        </label>
+        <label>WhatsApp (com DDD)
+          <input type="tel" id="reg-whats" required placeholder="(92) 99999-9999" />
+        </label>
+        <label>Turma principal
+          <select id="reg-turma" required>
+            <option value="PSC/SIS - Etapa 1">PSC/SIS - Etapa 1</option>
+            <option value="PSC/SIS - Etapa 2">PSC/SIS - Etapa 2</option>
+            <option value="PSC/SIS - Etapa 3">PSC/SIS - Etapa 3</option>
+            <option value="Vestibular Geral">Vestibular Geral (ENEM/MACRO/PSI/UERR/UFRR)</option>
+          </select>
+        </label>
+        <label>E-mail
+          <input type="email" id="reg-email" required placeholder="seu@email.com" />
+        </label>
+        <label>Senha (mínimo 6 caracteres)
+          <input type="password" id="reg-pass" minlength="6" required placeholder="Crie uma senha" />
+        </label>
+        <button type="submit" class="btn btn-primary">Finalizar cadastro</button>
+        <small class="muted">Não solicitamos CPF. Seus dados são usados apenas para acesso e suporte da turma.</small>
       </form>
+    </section>
 
-      <div id="loginMsg"></div>
-    </div>
-  </div>
-
-  <!-- TELA PRINCIPAL -->
-  <div id="appView" class="hidden">
-    <div class="header">
-      <h1>Salinha de Geografia 2027</h1>
-      <div class="row">
-        <span id="userLabel" style="font-size: 0.9rem;"></span>
-        <button id="btnPreviewStudent" type="button" class="preview-btn sm hidden">Ver como aluno</button>
-        <button id="btnLogout" class="secondary sm">Sair</button>
+    <!-- ÁREA DO ALUNO -->
+    <section id="view-student" hidden>
+      <div class="tabs">
+        <button class="tab-btn active" data-stu-tab="aulas">Aulas</button>
+        <button class="tab-btn" data-stu-tab="ranking">Ranking</button>
+        <button class="tab-btn" data-stu-tab="duvidas">Dúvidas</button>
       </div>
-    </div>
 
-    <div class="container">
-      <!-- PAINEL DO ALUNO -->
-      <div id="studentPanel" class="hidden">
-        <div id="previewBanner" class="preview-banner hidden">
-          <span id="previewBannerText">👁️ Pré-visualização</span>
-          <div class="actions">
-            <select id="previewTurmaSelect" title="Turma simulada"></select>
-            <button type="button" id="btnTogglePreviewMode" class="secondary sm">Simular Aluno Ativo</button>
-            <button type="button" id="btnExitPreview" class="secondary sm">Voltar ao Admin</button>
-          </div>
+      <div id="stu-tab-aulas">
+        <div class="toolbar">
+          <input type="search" id="stu-search" placeholder="Buscar aula, módulo ou foco..." />
+          <select id="stu-foco">
+            <option value="">Todos os focos</option>
+            <option value="PSC/SIS">PSC/SIS</option>
+            <option value="MACRO">MACRO</option>
+            <option value="ENEM">ENEM</option>
+            <option value="Geografia do AM">Geografia do AM</option>
+          </select>
+          <span class="pill" id="stu-xp-pill">XP Semana: 0 | Geral: 0</span>
         </div>
+        <div id="stu-aulas-list" class="grid"></div>
+      </div>
 
-        <div id="stTurmasInfo" class="muted" style="margin-bottom: 10px;"></div>
-        <div id="stStatusBanner" class="card hidden" style="border-left: 4px solid var(--gold); background: var(--gold-soft);"></div>
-        <div id="stVencimentoAlerta" class="alerta-vencimento hidden"></div>
-
-        <div class="tabs">
-          <button type="button" class="active" data-st-tab="visao-geral">Visão Geral</button>
-          <button type="button" data-st-tab="modulos">Módulos e Aulas</button>
-          <button type="button" id="tabBtnStPag" data-st-tab="pagamentos">Mensalidades / Pix / Cartão</button>
-        </div>
-
-        <div id="st-visao-geral">
-          <div class="mural-destaque">
-            <h3>📢 Mural de Informações Gerais</h3>
-            <div id="stMuralSemana" style="color: #78350f; font-size: 0.95rem;">Carregando mural...</div>
+      <div id="stu-tab-ranking" hidden>
+        <div class="card">
+          <div class="row-between">
+            <h2>Ranking da Semana</h2>
+            <span id="semana-label" class="pill">Semana 1</span>
           </div>
-
-          <div class="card" id="stPlanejamentoCard">
-            <div class="row">
-              <div>
-                <h3 style="margin: 0;">🗓️ Planejamento e Meta da Semana</h3>
-                <p class="muted" id="stPlanejamentoSub">Confira os conteúdos programados para esta semana.</p>
-              </div>
-              <span class="badge xp" id="stMetaXpBadge">+100 XP bônus</span>
-            </div>
-            <div id="stPlanejamentoTexto" style="margin-top: 10px;"></div>
-            <div id="stMetaStatusBox" class="meta-box pendente"></div>
-          </div>
-
-          <div class="gamify-card" id="stGamifyBox">
-            <div class="row">
-              <div>
-                <h3 id="gmNivelTitulo">Nível: Iniciante</h3>
-                <p id="gmSubtitulo" style="font-size: 0.9rem; opacity: 0.9;">XP proporcional ao que você conclui e ao cumprimento da meta semanal.</p>
-              </div>
-              <span class="badge xp" id="gmXpBadge" style="background: rgba(255,255,255,0.92); color: #0f4c5c; font-size: 0.9rem;">0 XP</span>
-            </div>
-            <div class="gamify-stats">
-              <div class="stat-box"><div class="stat-label">Progresso na Turma</div><div class="stat-val" id="gmPct">0%</div></div>
-              <div class="stat-box"><div class="stat-label">Etapas Concluídas</div><div class="stat-val" id="gmEtapas">0/0</div></div>
-              <div class="stat-box"><div class="stat-label">Módulos Fechados</div><div class="stat-val" id="gmModulos">0/0</div></div>
-            </div>
-            <div class="progress-track"><div class="progress-fill" id="gmBar" style="width: 0%;"></div></div>
-            <div class="conquistas" id="gmConquistas"></div>
-          </div>
-
-          <div class="visao-grid">
-            <div class="card">
-              <div class="row" style="margin-bottom: 6px;">
-                <h3 style="margin: 0;">🏆 Ranking da Turma</h3>
-                <div class="actions" style="gap: 6px;">
-                  <button type="button" id="btnRankSemanal" class="sm">Semanal</button>
-                  <button type="button" id="btnRankGeral" class="sm secondary">Geral</button>
-                </div>
-              </div>
-              <p class="muted" id="stRankingSub" style="margin-bottom: 8px;">Pontuação da semana na sua turma.</p>
-              <div id="stRankingLista"></div>
-            </div>
-
-            <div class="card">
-              <h3>✉️ Enviar Dúvida para o Prof. Miguel</h3>
-              <p class="muted" style="margin-bottom: 8px;">Tem dúvida sobre algum tema ou questão? Envie aqui.</p>
-              <label>Assunto / Aula relacionada (opcional)</label>
-              <input type="text" id="duvidaGeralAssunto" placeholder="Ex: Escala cartográfica" />
-              <label>Sua mensagem / dúvida</label>
-              <textarea id="duvidaGeralTexto" rows="2" placeholder="Escreva sua dúvida..."></textarea>
-              <button type="button" id="btnEnviarDuvidaGeral" class="sm">Enviar mensagem</button>
-              <div id="duvidaGeralMsg"></div>
-            </div>
-          </div>
-
-          <div id="minhasDuvidasBox" class="card hidden"></div>
-
-          <div class="card">
-            <div class="row">
-              <div>
-                <h3 style="margin: 0;">Módulos Disponíveis</h3>
-                <p class="muted">Clique na capa de um módulo para entrar e ver as aulas.</p>
-              </div>
-              <button type="button" id="btnIrModulos" class="sm secondary">Ver em Módulos</button>
-            </div>
-            <div class="catalogo-grid" id="stVisaoModulosGrid"></div>
-          </div>
-        </div>
-
-        <div id="st-modulos" class="hidden">
-          <div class="card" id="stNivelModulos">
-            <h3>Módulos da Turma</h3>
-            <p class="muted">Escolha um módulo pela capa para visualizar as aulas dentro dele.</p>
-            <div class="catalogo-grid" id="stListaModulosGrid"></div>
-          </div>
-
-          <div class="card hidden" id="stNivelAulasDoModulo">
-            <div class="breadcrumb-bar">
-              <button type="button" id="btnVoltarModulos" class="sm secondary">← Voltar aos Módulos</button>
-              <span class="badge xp" id="stModuloProgressoBadge">0%</span>
-            </div>
-            <h2 id="stModuloAtivoTitulo" style="margin-bottom: 4px;"></h2>
-            <p class="muted" style="margin-bottom: 14px;">Clique em qualquer aula liberada para estudar.</p>
-            <div class="catalogo-grid" id="stListaAulasGrid"></div>
-          </div>
-
-          <div class="card hidden" id="stNivelDetalheAula">
-            <div class="breadcrumb-bar">
-              <div class="actions">
-                <button type="button" id="btnVoltarParaModulo" class="sm secondary">← Voltar ao Módulo</button>
-                <button type="button" id="btnVoltarTodosModulos" class="sm secondary">Todos os Módulos</button>
-              </div>
-              <button type="button" id="btnProximaAulaHierarquia" class="sm success hidden">Próxima aula →</button>
-            </div>
-            <div id="stDetalheAulaConteudo"></div>
-          </div>
-        </div>
-
-        <div id="st-pag" class="hidden">
-          <div class="card">
-            <h3>Mensalidades (Fevereiro a Novembro/2027)</h3>
-            <p class="muted" style="margin-bottom: 8px;">Taxa mensal: R$ 70,00 (vencimento mensal conforme data de entrada).</p>
-            <div class="row" style="margin-bottom: 12px;">
-              <p id="stPixInfo" style="margin: 0;"></p>
-              <button type="button" id="btnCopiarPixAluno" class="sm secondary hidden">Copiar Chave Pix</button>
-            </div>
-            <div id="msgPixCopiado"></div>
-            <div id="stCartaoBox" style="margin-bottom: 16px;"></div>
-            <table>
-              <thead><tr><th>Mês</th><th>Vencimento</th><th>Valor</th><th>Status</th><th>Pagamento</th></tr></thead>
-              <tbody id="stPagList"></tbody>
-            </table>
-          </div>
+          <div id="stu-ranking-list" class="list-stack"></div>
         </div>
       </div>
 
-      <!-- PAINEL DO PROFESSOR (ADMIN) -->
-      <div id="adminPanel" class="hidden">
-        <div id="adBemolAlerta" class="alerta-bemol hidden"></div>
+      <div id="stu-tab-duvidas" hidden>
+        <div class="card">
+          <h2>Enviar dúvida</h2>
+          <form id="form-duvida" class="form-stack">
+            <label>Sua pergunta
+              <textarea id="duvida-texto" rows="3" required placeholder="Ex.: Professor, na aula 02 fiquei com dúvida em fuso horário..."></textarea>
+            </label>
+            <button type="submit" class="btn btn-primary">Enviar para o professor</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Minhas dúvidas</h3>
+          <div id="stu-duvidas-list" class="list-stack"></div>
+        </div>
+      </div>
+    </section>
 
-        <div class="tabs">
-          <button type="button" class="active" data-tab="ad-aulas">Gerenciar Aulas</button>
-          <button type="button" data-tab="ad-alunos">Alunos</button>
-          <button type="button" data-tab="ad-acessos">Acessos</button>
-          <button type="button" data-tab="ad-duvidas">Dúvidas</button>
-          <button type="button" data-tab="ad-pag">Pagamentos / Relatório</button>
-          <button type="button" data-tab="ad-config">Mural & Semana</button>
+    <!-- ÁREA DO ADMIN -->
+    <section id="view-admin" hidden>
+      <div class="tabs">
+        <button class="tab-btn active" data-adm-tab="aulas">Gerenciar Aulas</button>
+        <button class="tab-btn" data-adm-tab="alunos">Alunos & XP</button>
+        <button class="tab-btn" data-adm-tab="duvidas">Dúvidas</button>
+        <button class="tab-btn" data-adm-tab="config">Mural & Backup</button>
+      </div>
+
+      <!-- ADMIN: AULAS -->
+      <div id="adm-tab-aulas">
+        <div class="card">
+          <div class="row-between">
+            <h2 id="aula-form-title">Nova aula</h2>
+            <button type="button" id="btn-cancel-edit" class="btn btn-ghost" hidden>Cancelar edição</button>
+          </div>
+          <form id="form-aula" class="form-grid">
+            <input type="hidden" id="aula-id" />
+            <label>Título da aula
+              <input type="text" id="aula-titulo" required placeholder="Ex.: Aula 02 - Sistemas de Orientação" />
+            </label>
+            <label>Módulo
+              <input type="text" id="aula-modulo" required placeholder="Ex.: Cartografia" />
+            </label>
+            <label>Foco / Banca
+              <input type="text" id="aula-foco" placeholder="Ex.: PSC/SIS, ENEM, Geografia do AM" />
+            </label>
+            <label>Link YouTube (não listado)
+              <input type="url" id="aula-yt" placeholder="https://www.youtube.com/watch?v=..." />
+            </label>
+            <label>Link Lista PDF (Drive)
+              <input type="url" id="aula-pdf" placeholder="https://drive.google.com/..." />
+            </label>
+            <label>Link Resumo PDF (Drive)
+              <input type="url" id="aula-resumo" placeholder="https://drive.google.com/..." />
+            </label>
+            <label>Link da Capa (opcional, leve &lt;150KB)
+              <input type="url" id="aula-capa" placeholder="https://..." />
+            </label>
+            <label>Qtd. de questões
+              <input type="number" id="aula-questoes" min="0" value="10" />
+            </label>
+            <label>Turmas (separadas por vírgula)
+              <input type="text" id="aula-turmas" placeholder="PSC/SIS - Etapa 1, Vestibular Geral" />
+            </label>
+            <div class="checkbox-row">
+              <label><input type="checkbox" id="aula-gratis" /> Aula gratuita</label>
+              <label><input type="checkbox" id="aula-meta" /> Meta da semana</label>
+              <label><input type="checkbox" id="aula-atualizou-material" /> Marcar material como atualizado (+versão)</label>
+            </div>
+            <div class="full-row">
+              <button type="submit" id="btn-save-aula" class="btn btn-primary">Publicar aula</button>
+            </div>
+          </form>
         </div>
 
-        <div id="ad-aulas">
-          <div class="card">
-            <h3>Nova Aula</h3>
-            <div class="grid">
-              <div>
-                <label>Título da Aula</label>
-                <input type="text" id="aulaTitulo" placeholder="Ex: Sistemas de Orientação" />
-              </div>
-              <div>
-                <label>Módulo (aulas com o mesmo nome ficam juntas)</label>
-                <input type="text" id="aulaModulo" list="modulosSugestoes" placeholder="Digite ou escolha um módulo registrado" />
-                <datalist id="modulosSugestoes"></datalist>
-                <div class="chips-modulos" id="chipsModulosSalvos"></div>
-              </div>
-            </div>
-
-            <div class="grid">
-              <div>
-                <label>Capa da Aula — Link ou subir JPG (opcional)</label>
-                <input type="url" id="aulaCapaUrl" placeholder="https://... (ou escolha o arquivo abaixo)" />
-                <input type="file" id="aulaCapaFile" accept="image/jpeg,image/png,image/webp" />
-              </div>
-              <div>
-                <label>Capa do Módulo — Link ou subir JPG (opcional)</label>
-                <input type="url" id="moduloCapaUrl" placeholder="https://... (ou escolha o arquivo abaixo)" />
-                <input type="file" id="moduloCapaFile" accept="image/jpeg,image/png,image/webp" />
-              </div>
-            </div>
-
-            <div class="editais-grid-box">
-              <h4 style="margin-bottom: 4px;">Como aparece nos editais? (opcional)</h4>
-              <div class="grid">
-                <div><label>ENEM / UEA / PSC / SIS</label><input type="text" id="editalEnemUeaPscSis" placeholder="Ex: Cartografia e orientação" /></div>
-                <div><label>PSI</label><input type="text" id="editalPsi" placeholder="Ex: Linguagem cartográfica" /></div>
-                <div><label>UFRR</label><input type="text" id="editalUfrr" placeholder="Ex: Orientação no espaço" /></div>
-                <div><label>UERR</label><input type="text" id="editalUerr" placeholder="Ex: Mapas e escalas" /></div>
-              </div>
-            </div>
-
-            <div class="grid">
-              <div><label>1. AULA — Link do YouTube (Não listado)</label><input type="url" id="aulaYoutube" placeholder="https://www.youtube.com/watch?v=..." /></div>
-              <div><label>2. LISTA — Link do PDF (Google Drive)</label><input type="url" id="aulaPdf" placeholder="https://drive.google.com/..." /></div>
-            </div>
-
-            <div class="grid">
-              <div><label>Total de questões da Lista</label><input type="number" min="1" id="aulaTotalQuestoesLista" value="10" /></div>
-              <div><label>3. RESUMO — Link do PDF (Google Drive)</label><input type="url" id="aulaResumoPdf" placeholder="https://drive.google.com/..." /></div>
-            </div>
-
-            <label style="display: block; margin-bottom: 4px; font-weight: 600; color: var(--heading);">Turmas que recebem esta aula</label>
-            <div class="turmas-box" id="aulaTurmasChecks"></div>
-
-            <label class="check-row"><input type="checkbox" id="aulaGratis" /><span>Aula grátis (degustação)</span></label>
-            <label class="check-row"><input type="checkbox" id="aulaMetaSemana" /><span>Incluir na <b>Meta da Semana</b> (vale bônus de XP)</span></label>
-            <button type="button" id="btnAddAula">Publicar Aula</button>
-            <div id="aulaMsg"></div>
-          </div>
-
-          <div class="card">
-            <div class="row" style="margin-bottom: 10px;">
-              <h3 style="margin: 0;">Módulos e Aulas Publicadas</h3>
-              <select id="filtroAdminTurma" style="width: auto; min-width: 220px; margin: 0;"></select>
-            </div>
-            <div id="adAulasList"></div>
-          </div>
+        <div class="card">
+          <h3>Aulas cadastradas</h3>
+          <div id="adm-aulas-list" class="list-stack"></div>
         </div>
+      </div>
 
-        <div id="ad-alunos" class="hidden">
-          <div class="card">
-            <h3>Lista de Alunos</h3>
-            <table>
-              <thead><tr><th>Nome / WhatsApp</th><th>CPF</th><th>Turma(s)</th><th>Entrada / Venc.</th><th>Último Acesso</th><th>Acesso</th><th>Progresso</th><th>Ações</th></tr></thead>
-              <tbody id="adAlunosList"></tbody>
-            </table>
-
-            <div id="editAlunoTurmasBox" class="editor-box hidden">
-              <h4 id="editAlunoTurmasTitulo">Editar Turmas e WhatsApp do Aluno</h4>
-              <label>WhatsApp (com DDD)</label>
-              <input type="tel" id="editAlunoWhatsapp" placeholder="(92) 99999-9999" style="background: #fff;" />
-              <div class="turmas-box" id="editAlunoTurmasChecks" style="background: #fff;"></div>
-              <div class="actions">
-                <button type="button" id="btnSalvarTurmasAluno" class="sm success">Salvar alterações</button>
-                <button type="button" id="btnCancelarTurmasAluno" class="sm secondary">Cancelar</button>
-              </div>
-            </div>
+      <!-- ADMIN: ALUNOS & XP -->
+      <div id="adm-tab-alunos" hidden>
+        <div class="card">
+          <div class="row-between">
+            <h2>Controle de Alunos & Ranking</h2>
+            <button id="btn-reset-xp" class="btn btn-danger">Iniciar Nova Semana (Zerar XP)</button>
           </div>
-
-          <div class="card">
-            <h3>Vincular Aluno Manualmente (opcional)</h3>
-            <div class="grid">
-              <div><label>UID do Aluno</label><input type="text" id="alunoUid" placeholder="Cole o UID do aluno aqui" /></div>
-              <div><label>Nome Completo</label><input type="text" id="alunoNome" placeholder="Nome do aluno" /></div>
-              <div><label>CPF</label><input type="text" id="alunoCpf" placeholder="000.000.000-00" maxlength="14" inputmode="numeric" /></div>
-              <div><label>WhatsApp (com DDD)</label><input type="tel" id="alunoWhatsapp" placeholder="(92) 99999-9999" /></div>
-              <div><label>E-mail</label><input type="email" id="alunoEmail" placeholder="aluno@email.com" /></div>
-            </div>
-            <label>Turma Inicial</label>
-            <select id="alunoTurma">
-              <option value="PSC/SIS - Etapa 1">PSC/SIS — Etapa 1</option>
-              <option value="PSC/SIS - Etapa 2">PSC/SIS — Etapa 2</option>
-              <option value="PSC/SIS - Etapa 3">PSC/SIS — Etapa 3</option>
-              <option value="Vestibular Geral">Vestibular Geral (MACRO, PSI, ENEM, UERR, UFRR)</option>
+          <div class="toolbar">
+            <select id="adm-filtro-turma">
+              <option value="todas">Todas as turmas</option>
+              <option value="PSC/SIS - Etapa 1">PSC/SIS - Etapa 1</option>
+              <option value="PSC/SIS - Etapa 2">PSC/SIS - Etapa 2</option>
+              <option value="PSC/SIS - Etapa 3">PSC/SIS - Etapa 3</option>
+              <option value="Vestibular Geral">Vestibular Geral</option>
             </select>
-            <button type="button" id="btnAddAluno" class="secondary">Salvar Aluno Manualmente</button>
-            <div id="alunoMsg"></div>
+            <select id="adm-filtro-status">
+              <option value="todos">Todos os status</option>
+              <option value="ativo">Ativos</option>
+              <option value="pendente">Pendentes</option>
+            </select>
           </div>
+          <div id="adm-alunos-list" class="list-stack"></div>
+        </div>
+      </div>
+
+      <!-- ADMIN: DÚVIDAS -->
+      <div id="adm-tab-duvidas" hidden>
+        <div class="card">
+          <h2>Dúvidas dos alunos</h2>
+          <div id="adm-duvidas-list" class="list-stack"></div>
+        </div>
+      </div>
+
+      <!-- ADMIN: CONFIG & BACKUP -->
+      <div id="adm-tab-config" hidden>
+        <div class="card">
+          <h2>Mural da tela inicial</h2>
+          <form id="form-config" class="form-stack">
+            <label>Texto do mural
+              <textarea id="cfg-mural" rows="3"></textarea>
+            </label>
+            <label>Identificador da semana atual
+              <input type="text" id="cfg-semana" placeholder="Semana 1" />
+            </label>
+            <button type="submit" class="btn btn-primary">Salvar configurações</button>
+          </form>
         </div>
 
-        <div id="ad-acessos" class="hidden">
-          <div class="card">
-            <h3>Acessos e Tempo de Permanência (estimado)</h3>
-            <p class="muted" style="margin-bottom: 10px;">
-              Registra automaticamente quando o aluno entra e soma o tempo enquanto a aba estiver ativa (envio a cada 60 segundos).
-            </p>
-            <table>
-              <thead><tr><th>Aluno</th><th>Turma(s)</th><th>Último Acesso</th><th>Última Sessão</th><th>Tempo Total</th><th>Última Aba</th></tr></thead>
-              <tbody id="adAcessosList"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div id="ad-duvidas" class="hidden">
-          <div class="card">
-            <h3>Dúvidas Enviadas pelos Alunos</h3>
-            <div id="adDuvidasList"></div>
-          </div>
-        </div>
-
-        <div id="ad-pag" class="hidden">
-          <div class="card">
-            <div class="row" style="margin-bottom: 12px;">
-              <div>
-                <h3 style="margin: 0;">Arrecadação e Relatório Financeiro</h3>
-                <p class="muted">Total arrecadado mensal e anual + controle de vencimento.</p>
-              </div>
-              <div class="actions">
-                <select id="filtroMesArrecadacao" style="width: auto; min-width: 170px; margin: 0;"></select>
-                <button type="button" id="btnExportarCsv" class="sm secondary">📊 Baixar CSV</button>
-              </div>
-            </div>
-
-            <div class="kpi-grid">
-              <div class="kpi-card ok">
-                <div class="lbl">Arrecadado no Mês</div>
-                <div class="val" id="kpiArrecadadoMes">R$ 0,00</div>
-                <div class="muted" id="kpiArrecadadoMesLbl">-</div>
-              </div>
-              <div class="kpi-card blue">
-                <div class="lbl">Arrecadado no Ano (2027)</div>
-                <div class="val" id="kpiArrecadadoAno">R$ 0,00</div>
-                <div class="muted" id="kpiPagosQtd">0 pago(s)</div>
-              </div>
-              <div class="kpi-card warn">
-                <div class="lbl">Vencendo (≤ 5 dias)</div>
-                <div class="val" id="kpiVencendoQtd">0</div>
-                <div class="muted">Atenção próxima</div>
-              </div>
-              <div class="kpi-card err">
-                <div class="lbl">Atrasados</div>
-                <div class="val" id="kpiAtrasadosQtd">0</div>
-                <div class="muted" id="kpiAtrasadosValor">R$ 0,00</div>
-              </div>
-              <div class="kpi-card">
-                <div class="lbl">A Receber (Pendentes)</div>
-                <div class="val" id="kpiPendentesValor">R$ 0,00</div>
-                <div class="muted" id="kpiPendentesQtd">0 lançamento(s)</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3>Lançar Mensalidade</h3>
-            <div class="grid">
-              <div><label>Aluno</label><select id="pagAluno"></select></div>
-              <div><label>Mês/Referência</label><input type="text" id="pagMes" placeholder="Ex: Fevereiro/2027" /></div>
-              <div><label>Valor (R$)</label><input type="number" step="0.01" id="pagValor" value="70" /></div>
-              <div><label>Vencimento (opcional)</label><input type="date" id="pagVencimento" /></div>
-            </div>
-            <label>Link InfinitePay específico (opcional)</label>
-            <input type="url" id="pagLinkCartao" placeholder="https://link.infinitepay.io/..." />
-            <div class="actions">
-              <button type="button" id="btnAddPag">Lançar mês avulso</button>
-              <button type="button" id="btnGerarAno" class="success">Gerar Fev–Nov/2027 (10 meses)</button>
-            </div>
-            <div id="pagMsg"></div>
-          </div>
-
-          <div class="card">
-            <div class="row" style="margin-bottom: 8px;">
-              <h3 style="margin: 0;">Controle Financeiro</h3>
-              <select id="filtroPagStatus" style="width: auto; min-width: 190px; margin: 0;">
-                <option value="TODOS">Todos os status</option>
-                <option value="atrasado">Atrasados</option>
-                <option value="vencendo">Vencendo (≤ 5 dias)</option>
-                <option value="pendente">Pendentes</option>
-                <option value="pago">Pagos</option>
-              </select>
-            </div>
-            <table>
-              <thead><tr><th>Aluno</th><th>Mês</th><th>Vencimento</th><th>Valor</th><th>Status</th><th>Ações / WhatsApp</th></tr></thead>
-              <tbody id="adPagList"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div id="ad-config" class="hidden">
-          <div class="card">
-            <h3>Mural Geral e Configurações</h3>
-            <label>Mural de Informações Gerais (destaque na tela de entrada e na Visão Geral)</label>
-            <textarea id="cfgMuralSemana" rows="3" placeholder="Ex: Bem-vindos! Esta semana temos aula de Cartografia e entrega da lista 01."></textarea>
-            <div class="grid">
-              <div><label>Chave Pix</label><input type="text" id="cfgPix" placeholder="CPF, e-mail, telefone ou aleatória" /></div>
-              <div><label>Link padrão de Cartão (InfinitePay)</label><input type="url" id="cfgLinkCartao" placeholder="https://link.infinitepay.io/..." /></div>
-            </div>
-
-            <div class="editais-grid-box" style="margin-top: 8px;">
-              <h4 style="margin-bottom: 4px;">💳 Lembrete Interno — Bemol (somente Admin)</h4>
-              <div class="grid">
-                <div><label>Vencimento da Bemol</label><input type="date" id="cfgBemolVenc" /></div>
-                <div><label>Valor aproximado (R$)</label><input type="number" step="0.01" id="cfgBemolValor" placeholder="0,00" /></div>
-              </div>
-              <label class="check-row"><input type="checkbox" id="cfgBemolPago" /><span>Bemol do mês atual já está paga</span></label>
-            </div>
-
-            <h4 style="margin-top: 8px;">🗓️ Planejamento Semanal e Meta da Semana</h4>
-            <div class="grid">
-              <div><label>Rótulo da Semana (ex: 2027-S01)</label><input type="text" id="cfgSemanaId" placeholder="Ex: 2027-S01" /></div>
-              <div><label>Bônus de XP ao cumprir a meta</label><input type="number" id="cfgMetaXp" value="100" min="10" /></div>
-            </div>
-            <label>Conteúdos / Aulas desta semana (mostrado para o aluno e usado no aviso de segunda-feira)</label>
-            <textarea id="cfgPlanejamentoTexto" rows="3" placeholder="Ex: Segunda: Sistemas de Orientação • Quarta: Escala Cartográfica • Meta: concluir aula, lista e resumo."></textarea>
-            <button type="button" id="btnSaveCfg">Salvar Configurações, Mural e Semana</button>
-            <div id="cfgMsg"></div>
-          </div>
-
-          <div class="card">
-            <h3>📣 Aviso Semanal (Toda Segunda-feira)</h3>
-            <p class="muted" style="margin-bottom: 10px;">
-              Use os botões abaixo para notificar seus alunos de graça sobre as aulas da semana.
-            </p>
-            <div class="actions" style="margin-bottom: 12px;">
-              <button type="button" id="btnCopiarMsgSemana" class="sm wpp">📋 Copiar mensagem p/ grupo do WhatsApp</button>
-              <a id="btnEmailTodosSemana" href="#" class="btn-link sm secondary">✉️ Abrir E-mail (mailto) com todos</a>
-            </div>
-            <div id="msgCopiaSemana"></div>
-            <table>
-              <thead><tr><th>Aluno</th><th>WhatsApp</th><th>E-mail</th><th>Notificar</th></tr></thead>
-              <tbody id="adAvisoSemanaList"></tbody>
-            </table>
+        <div class="card">
+          <h2>Backup rápido (Etapa C)</h2>
+          <div class="aula-actions">
+            <button id="btn-export-json" class="btn btn-ghost">Exportar JSON</button>
+            <button id="btn-export-csv" class="btn btn-ghost">Exportar CSV (Alunos)</button>
           </div>
         </div>
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
-  <!-- Firebase SDK -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import {
-      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, deleteUser, signOut, onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import {
-      getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
-      collection, getDocs, query, where, increment
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-    import {
-      getStorage, ref, uploadBytes, getDownloadURL
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCLxPdVbJipY4POflZMSTbm5ZgW2SnViog",
-      authDomain: "salinhadegeografia2027.firebaseapp.com",
-      projectId: "salinhadegeografia2027",
-      storageBucket: "salinhadegeografia2027.firebasestorage.app",
-      messagingSenderId: "953871366365",
-      appId: "1:953871366365:web:b27df790205438ebd4c334",
-      measurementId: "G-VBE80L0RTW"
-    };
-
-    const TURMAS = [
-      { id: "PSC/SIS - Etapa 1", label: "PSC/SIS — Etapa 1" },
-      { id: "PSC/SIS - Etapa 2", label: "PSC/SIS — Etapa 2" },
-      { id: "PSC/SIS - Etapa 3", label: "PSC/SIS — Etapa 3" },
-      { id: "Vestibular Geral", label: "Vestibular Geral (MACRO, PSI, ENEM, UERR, UFRR)" }
-    ];
-
-    const MESES_2027 = [
-      { nome: "Fevereiro/2027", ano: 2027, mesIdx: 1 },
-      { nome: "Março/2027", ano: 2027, mesIdx: 2 },
-      { nome: "Abril/2027", ano: 2027, mesIdx: 3 },
-      { nome: "Maio/2027", ano: 2027, mesIdx: 4 },
-      { nome: "Junho/2027", ano: 2027, mesIdx: 5 },
-      { nome: "Julho/2027", ano: 2027, mesIdx: 6 },
-      { nome: "Agosto/2027", ano: 2027, mesIdx: 7 },
-      { nome: "Setembro/2027", ano: 2027, mesIdx: 8 },
-      { nome: "Outubro/2027", ano: 2027, mesIdx: 9 },
-      { nome: "Novembro/2027", ano: 2027, mesIdx: 10 }
-    ];
-
-    const NIVEIS = [
-      { min: 0, nome: "Iniciante" },
-      { min: 150, nome: "Explorador" },
-      { min: 350, nome: "Cartógrafo" },
-      { min: 650, nome: "Analista Regional" },
-      { min: 1050, nome: "Geógrafo Sênior" },
-      { min: 1500, nome: "Mestre da Geografia" }
-    ];
-
-    const LAST_EMAIL_KEY = "salinha2027_ultimo_email";
-    const MODULOS_SALVOS_KEY = "salinha2027_modulos_registrados";
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const storage = getStorage(app);
-
-    let currentUser = null;
-    let currentProfile = null;
-    let isRegistering = false;
-    let isAdminPreview = false;
-    let previewAsAtivo = false;
-    let previewTurma = TURMAS[0].id;
-    let previewProgresso = { aula: [], lista: [], resumo: [], acertosLista: {}, xpSemana: 0, metasConcluidas: [] };
-    let editingAlunoId = null;
-    let ultimoRelatorioCsv = [];
-    let configGeralCache = {};
-    let heartbeatTimer = null;
-    let sessaoSegundosAtuais = 0;
-
-    let stAbaAtual = "visao-geral";
-    let moduloSelecionadoNome = null;
-    let aulaSelecionadaId = null;
-    let rankingModo = "semanal";
-
-    const $ = (id) => document.getElementById(id);
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-
-    function cleanPhone(val) {
-      const d = String(val || "").replace(/\D/g, "");
-      if (!d) return "";
-      if (d.startsWith("55") && d.length >= 12) return d;
-      if (d.length >= 10) return `55${d}`;
-      return "";
-    }
-
-    function formatPhone(val) {
-      const d = String(val || "").replace(/\D/g, "").slice(0, 11);
-      if (d.length <= 2) return d;
-      if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
-      if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
-      return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
-    }
-
-    function abrirWhatsAppSeguro(whatsapp, mensagem) {
-      const phone = cleanPhone(whatsapp);
-      if (!phone) {
-        alert("Este aluno não tem WhatsApp válido cadastrado. Edite o perfil antes de enviar.");
-        return;
-      }
-      const url = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(mensagem)}`;
-      window.open(url, "_blank", "noopener,noreferrer");
-    }
-
-    function formatDuracao(segundos) {
-      const s = Math.max(0, Math.floor(Number(segundos) || 0));
-      const h = Math.floor(s / 3600);
-      const m = Math.floor((s % 3600) / 60);
-      if (h > 0) return `${h}h ${m}m`;
-      return `${m} min`;
-    }
-
-    function formatDataHoraBR(ts) {
-      if (!ts) return "Nunca";
-      const d = new Date(ts);
-      if (Number.isNaN(d.getTime())) return "Nunca";
-      return d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
-    }
-
-    function calcularVencimentoMensal(ano, mesIdx, diaEntrada) {
-      const ultimoDiaMes = new Date(ano, mesIdx, 0).getDate();
-      const dia = Math.max(1, Math.min(ultimoDiaMes, Number(diaEntrada) || 10));
-      return new Date(ano, mesIdx - 1, dia, 23, 59, 59);
-    }
-
-    function formatDateBR(dateObj) {
-      if (!(dateObj instanceof Date) || Number.isNaN(dateObj.getTime())) return "-";
-      return dateObj.toLocaleDateString("pt-BR");
-    }
-
-    function classificarStatusPagamento(p, alunoObj) {
-      if (p.status === "pago") return "pago";
-      let venc = null;
-      if (p.vencimentoIso) {
-        const parts = p.vencimentoIso.split("-").map(Number);
-        if (parts.length === 3) venc = new Date(parts[0], parts[1] - 1, parts[2], 23, 59, 59);
-      }
-      if (!venc) {
-        const diaEntrada = new Date(alunoObj?.criadoEm || Date.now()).getDate();
-        const refMes = MESES_2027.find((m) => m.nome === p.mes);
-        if (refMes) venc = calcularVencimentoMensal(refMes.ano, refMes.mesIdx, diaEntrada);
-      }
-      if (!venc) return "pendente";
-      const diffDias = (venc.getTime() - Date.now()) / (1000 * 60 * 60 * 24);
-      if (diffDias < 0) return "atrasado";
-      if (diffDias <= 5) return "vencendo";
-      return "pendente";
-    }
-
-    function montarMensagemCobranca(alunoNome, mes, valor, vencStr, statusCalc) {
-      const pixTxt = configGeralCache.chavePix ? `\nPix: ${configGeralCache.chavePix}` : "";
-      const cartaoTxt = configGeralCache.linkCartao ? `\nCartão: ${configGeralCache.linkCartao}` : "";
-      const situacao = statusCalc === "atrasado" ? "em atraso" : "com vencimento próximo";
-      return (
-        `Olá, ${alunoNome}! Aqui é o Prof. Miguel da Salinha de Geografia 2027.\n` +
-        `Lembrando que a mensalidade de *${mes}* (R$ ${formatBRL(valor)}) está ${situacao}, vencendo em *${vencStr}*.` +
-        `${pixTxt}${cartaoTxt}`
-      );
-    }
-
-    function montarTextoSemana(cfg, nomeAluno = "") {
-      const saudacao = nomeAluno ? `Olá, ${nomeAluno}!` : "Olá, pessoal!";
-      const semId = cfg.semanaId || "esta semana";
-      const plan = (cfg.planejamentoTexto || "Confira as aulas da semana na plataforma.").trim();
-      return `${saudacao} 🗓️ *Planejamento da Salinha de Geografia (${semId})*:\n${plan}\n\nAcesse a plataforma para cumprir a meta da semana e garantir o bônus de XP!`;
-    }
-
-    function atualizarAlertaBemolAdmin(cfg) {
-      const box = $("adBemolAlerta");
-      if (!cfg?.bemolVencimento || cfg?.bemolPago === true) {
-        box.classList.add("hidden");
-        box.innerHTML = "";
-        return;
-      }
-      const parts = String(cfg.bemolVencimento).split("-").map(Number);
-      if (parts.length !== 3) { box.classList.add("hidden"); return; }
-      const vencDate = new Date(parts[0], parts[1] - 1, parts[2], 23, 59, 59);
-      if (vencDate.getTime() < Date.now()) {
-        const valorTxt = Number(cfg.bemolValor) > 0 ? ` — R$ ${formatBRL(cfg.bemolValor)}` : "";
-        box.classList.remove("hidden");
-        box.innerHTML = `<strong>⚠️ Atenção (somente você):</strong> Parcela da <b>Bemol</b> vencida em <b>${formatDateBR(vencDate)}</b>${valorTxt}. Lembre-se de efetuar o pagamento.`;
-      } else {
-        box.classList.add("hidden");
-      }
-    }
-
-    function iniciarMonitoramentoAcesso() {
-      pararMonitoramentoAcesso();
-      if (!currentUser || !currentProfile || currentProfile.role === "admin") return;
-      sessaoSegundosAtuais = 0;
-      const now = Date.now();
-      updateDoc(doc(db, "usuarios", currentUser.uid), {
-        ultimoAcesso: now,
-        ultimaSessaoSeg: 0,
-        ultimaAba: stAbaAtual
-      }).catch(() => {});
-
-      heartbeatTimer = setInterval(() => {
-        if (document.visibilityState !== "visible" || !currentUser || currentProfile?.role === "admin") return;
-        sessaoSegundosAtuais += 60;
-        updateDoc(doc(db, "usuarios", currentUser.uid), {
-          ultimoAcesso: Date.now(),
-          ultimaSessaoSeg: sessaoSegundosAtuais,
-          tempoTotalSeg: increment(60),
-          ultimaAba: stAbaAtual
-        }).catch(() => {});
-      }, 60000);
-    }
-
-    function pararMonitoramentoAcesso() {
-      if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
-    }
-
-    async function carregarMuralPublicoLogin() {
-      try {
-        const snap = await getDoc(doc(db, "config", "geral"));
-        if (!snap.exists()) return;
-        const cfg = snap.data();
-        const texto = (cfg.muralSemana || "").trim();
-        if (texto) {
-          $("loginMuralTexto").textContent = texto;
-          $("loginMuralDestaque").classList.remove("hidden");
-        }
-      } catch (_) {}
-    }
-
-    function capaPadraoSvg(titulo, subtitulo = "Salinha de Geografia", corA = "#0f4c5c", corB = "#0f172a") {
-      const t = escapeHtml((titulo || "Módulo").slice(0, 28));
-      const s = escapeHtml((subtitulo || "").slice(0, 32));
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="320" viewBox="0 0 600 320"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${corA}"/><stop offset="100%" stop-color="${corB}"/></linearGradient></defs><rect width="600" height="320" fill="url(#g)"/><text x="32" y="52" fill="rgba(255,255,255,0.75)" font-family="sans-serif" font-size="16" font-weight="700">${s}</text><text x="32" y="175" fill="#ffffff" font-family="sans-serif" font-size="30" font-weight="800">${t}</text><rect x="32" y="215" width="90" height="5" rx="3" fill="#38bdf8"/></svg>`.trim();
-      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-    }
-
-    async function uploadCapaSeHouver(fileInputId, pasta) {
-      const file = $(fileInputId).files?.[0];
-      if (!file) return "";
-      const storageRef = ref(storage, `capas/${pasta}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`);
-      await uploadBytes(storageRef, file);
-      return await getDownloadURL(storageRef);
-    }
-
-    function lerModulosRegistradosLocal() {
-      try { const raw = localStorage.getItem(MODULOS_SALVOS_KEY); return raw ? JSON.parse(raw) : []; } catch (_) { return []; }
-    }
-    function registrarModuloLocal(nome) {
-      const limpo = (nome || "").trim(); if (!limpo) return;
-      const atual = lerModulosRegistradosLocal();
-      if (!atual.includes(limpo)) { atual.push(limpo); try { localStorage.setItem(MODULOS_SALVOS_KEY, JSON.stringify(atual)); } catch (_) {} }
-    }
-    function atualizarListaModulosUI(aulasExistentes = []) {
-      const setNomes = new Set(lerModulosRegistradosLocal());
-      aulasExistentes.forEach((a) => { if ((a.modulo || "").trim()) setNomes.add(a.modulo.trim()); });
-      const lista = Array.from(setNomes);
-      $("modulosSugestoes").innerHTML = lista.map((n) => `<option value="${escapeHtml(n)}"></option>`).join("");
-      $("chipsModulosSalvos").innerHTML = lista.map((n) => `<button type="button" class="chip-mod" data-mod="${escapeHtml(n)}">${escapeHtml(n)}</button>`).join("");
-      $("chipsModulosSalvos").querySelectorAll(".chip-mod").forEach((btn) => btn.addEventListener("click", () => { $("aulaModulo").value = btn.dataset.mod; }));
-    }
-
-    function coletarEditaisDoForm() {
-      return { enemUeaPscSis: $("editalEnemUeaPscSis").value.trim(), psi: $("editalPsi").value.trim(), ufrr: $("editalUfrr").value.trim(), uerr: $("editalUerr").value.trim() };
-    }
-    function limparEditaisDoForm() { $("editalEnemUeaPscSis").value = ""; $("editalPsi").value = ""; $("editalUfrr").value = ""; $("editalUerr").value = ""; }
-    function normalizarEditaisAula(aula) {
-      const obj = aula?.editaisObj && typeof aula.editaisObj === "object" ? aula.editaisObj : {};
-      const linhas = [];
-      if ((obj.enemUeaPscSis || "").trim()) linhas.push(`<b>ENEM / UEA / PSC / SIS:</b> ${escapeHtml(obj.enemUeaPscSis.trim())}`);
-      if ((obj.psi || "").trim()) linhas.push(`<b>PSI:</b> ${escapeHtml(obj.psi.trim())}`);
-      if ((obj.ufrr || "").trim()) linhas.push(`<b>UFRR:</b> ${escapeHtml(obj.ufrr.trim())}`);
-      if ((obj.uerr || "").trim()) linhas.push(`<b>UERR:</b> ${escapeHtml(obj.uerr.trim())}`);
-      return linhas;
-    }
-    function renderEditalBoxHtml(aula, tituloBox = "Como aparece nos editais") {
-      const linhas = normalizarEditaisAula(aula);
-      if (!linhas.length) return "";
-      return `<div class="edital-box"><strong>${tituloBox}:</strong>${linhas.map((l) => `<div class="edital-linha">${l}</div>`).join("")}</div>`;
-    }
-
-    function renderTurmasCheckboxes(containerId, selecionadas = [], prefix = "") {
-      const setSel = new Set(selecionadas);
-      $(containerId).innerHTML = TURMAS.map((t, idx) => `<label class="check-row"><input type="checkbox" id="${prefix}turma_${idx}" value="${t.id}" ${setSel.has(t.id) ? "checked" : ""} /><span>${t.label}</span></label>`).join("");
-    }
-    function getCheckedTurmas(containerId) { return Array.from($(containerId).querySelectorAll('input[type="checkbox"]:checked')).map((el) => el.value); }
-    function normalizarTurmasUsuario(u) { return Array.isArray(u.turmas) && u.turmas.length ? u.turmas : (u.turma ? [u.turma] : [TURMAS[0].id]); }
-    function normalizarTurmasAula(a) { return Array.isArray(a.turmas) && a.turmas.length ? a.turmas : (a.turma ? [a.turma] : TURMAS.map((t) => t.id)); }
-
-    function getProgressoDetalhado(profileObj) {
-      const legado = Array.isArray(profileObj?.concluidas) ? profileObj.concluidas : [];
-      return {
-        aula: Array.isArray(profileObj?.progressoAula) ? profileObj.progressoAula : legado,
-        lista: Array.isArray(profileObj?.progressoLista) ? profileObj.progressoLista : legado,
-        resumo: Array.isArray(profileObj?.progressoResumo) ? profileObj.progressoResumo : legado,
-        acertosLista: profileObj?.acertosLista && typeof profileObj.acertosLista === "object" ? profileObj.acertosLista : {},
-        xpSemana: Number(profileObj?.xpSemana) || 0,
-        metasConcluidas: Array.isArray(profileObj?.metasConcluidas) ? profileObj.metasConcluidas : []
-      };
-    }
-
-    function calcularXpDetalhado(aulasEscopo, prog, modulosFechados) {
-      let xp = modulosFechados * 50;
-      aulasEscopo.forEach((a) => {
-        if (prog.aula.includes(a.id)) xp += 30;
-        if (prog.lista.includes(a.id)) {
-          xp += 30;
-          const totalQ = Math.max(1, Number(a.totalQuestoesLista) || 10);
-          const ac = Math.max(0, Math.min(totalQ, Number(prog.acertosLista?.[a.id]) || 0));
-          xp += Math.round((ac / totalQ) * 20);
-        }
-        if (prog.resumo.includes(a.id)) xp += 20;
-      });
-      const bonusMeta = (prog.metasConcluidas?.length || 0) * (Number(configGeralCache.metaXp) || 100);
-      return xp + bonusMeta;
-    }
-
-    renderTurmasCheckboxes("aulaTurmasChecks", [TURMAS[0].id], "nova_");
-    atualizarListaModulosUI([]);
-    carregarMuralPublicoLogin();
-
-    $("previewTurmaSelect").innerHTML = TURMAS.map((t) => `<option value="${t.id}">${t.id}</option>`).join("");
-    $("filtroAdminTurma").innerHTML = `<option value="TODAS">Todas as turmas</option>` + TURMAS.map((t) => `<option value="${t.id}">${t.id}</option>`).join("");
-    $("filtroMesArrecadacao").innerHTML = MESES_2027.map((m) => `<option value="${m.nome}">${m.nome}</option>`).join("");
-
-    function carregarUltimoEmail() {
-      try { const salvo = localStorage.getItem(LAST_EMAIL_KEY); if (salvo) { $("loginEmail").value = salvo; $("loginSenha").focus(); } } catch (_) {}
-    }
-    function salvarUltimoEmail(email) { try { if (email) localStorage.setItem(LAST_EMAIL_KEY, email.trim()); } catch (_) {} }
-    function mostrarAbaLogin() {
-      $("tabLoginBtn").classList.add("active"); $("tabRegisterBtn").classList.remove("active");
-      $("loginForm").classList.remove("hidden"); $("registerForm").classList.add("hidden");
-      $("loginMsg").innerHTML = ""; carregarUltimoEmail();
-    }
-    function limparFormulariosAuth() { $("registerForm").reset(); $("loginSenha").value = ""; }
-
-    function setStudentTab(tabName) {
-      stAbaAtual = tabName;
-      document.querySelectorAll("[data-st-tab]").forEach((b) => b.classList.toggle("active", b.dataset.stTab === tabName));
-      $("st-visao-geral").classList.toggle("hidden", tabName !== "visao-geral");
-      $("st-modulos").classList.toggle("hidden", tabName !== "modulos");
-      $("st-pag").classList.toggle("hidden", tabName !== "pagamentos");
-    }
-
-    document.querySelectorAll("[data-st-tab]").forEach((btn) => btn.addEventListener("click", () => setStudentTab(btn.dataset.stTab)));
-    $("btnIrModulos").addEventListener("click", () => setStudentTab("modulos"));
-    carregarUltimoEmail();
-
-    function showMsg(id, text, type = "ok") { $(id).innerHTML = `<div class="msg ${type}">${text}</div>`; }
-    function showLoginError(text) { showMsg("loginMsg", text, "err"); }
-    function setLoginLoading(v) { $("btnLogin").disabled = v; $("btnLogin").textContent = v ? "Entrando..." : "Entrar"; }
-    function setRegisterLoading(v) { $("btnRegister").disabled = v; $("btnRegister").textContent = v ? "Criando conta..." : "Criar minha conta"; }
-    function formatBRL(val) { return Number(val).toFixed(2).replace(".", ","); }
-    function cleanCpf(val) { return (val || "").replace(/\D/g, ""); }
-    function formatCpf(val) { return cleanCpf(val).slice(0, 11).replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2"); }
-    function isValidCpf(val) {
-      const cpf = cleanCpf(val);
-      if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
-      let sum = 0; for (let i = 0; i < 9; i++) sum += parseInt(cpf[i], 10) * (10 - i);
-      let d1 = (sum * 10) % 11; if (d1 === 10) d1 = 0; if (d1 !== parseInt(cpf[9], 10)) return false;
-      sum = 0; for (let i = 0; i < 10; i++) sum += parseInt(cpf[i], 10) * (11 - i);
-      let d2 = (sum * 10) % 11; if (d2 === 10) d2 = 0; return d2 === parseInt(cpf[10], 10);
-    }
-
-    $("regCpf").addEventListener("input", (e) => { e.target.value = formatCpf(e.target.value); });
-    $("alunoCpf").addEventListener("input", (e) => { e.target.value = formatCpf(e.target.value); });
-    $("regWhatsapp").addEventListener("input", (e) => { e.target.value = formatPhone(e.target.value); });
-    $("alunoWhatsapp").addEventListener("input", (e) => { e.target.value = formatPhone(e.target.value); });
-    $("editAlunoWhatsapp").addEventListener("input", (e) => { e.target.value = formatPhone(e.target.value); });
-
-    $("btnCopiarPixAluno").addEventListener("click", async () => {
-      const pix = (configGeralCache.chavePix || "").trim();
-      if (!pix) return;
-      try {
-        await navigator.clipboard.writeText(pix);
-        showMsg("msgPixCopiado", `Chave Pix copiada: ${pix}`);
-      } catch (_) {
-        showMsg("msgPixCopiado", "Não foi possível copiar automaticamente.", "err");
-      }
-    });
-
-    function youtubeEmbedUrl(url) {
-      if (!url) return "";
-      const match = url.match(/(?:youtu\.be\/|v=|embed\/)([A-Za-z0-9_-]{11})/);
-      return match ? `https://www.youtube.com/embed/${match[1]}?rel=0` : "";
-    }
-
-    function agruparPorModulo(aulas) {
-      const map = new Map();
-      aulas.sort((a, b) => (a.criadoEm || 0) - (b.criadoEm || 0));
-      aulas.forEach((a) => {
-        const mod = (a.modulo || "").trim() || "Módulo Geral";
-        if (!map.has(mod)) map.set(mod, { nome: mod, capaUrl: (a.moduloCapaUrl || "").trim() || "", itens: [] });
-        else if ((a.moduloCapaUrl || "").trim()) map.get(mod).capaUrl = a.moduloCapaUrl.trim();
-        map.get(mod).itens.push(a);
-      });
-      return Array.from(map.values()).map((m) => ({ ...m, capaUrl: m.capaUrl || capaPadraoSvg(m.nome, "Módulo de Geografia") }));
-    }
-
-    function calcularNivel(xp) {
-      let atual = NIVEIS[0], proximo = null;
-      for (let i = 0; i < NIVEIS.length; i++) { if (xp >= NIVEIS[i].min) { atual = NIVEIS[i]; proximo = NIVEIS[i + 1] || null; } }
-      return { atual, proximo };
-    }
-
-    async function alternarVisaoAdminAluno() {
-      if (!currentProfile || currentProfile.role !== "admin") return;
-      isAdminPreview = !isAdminPreview;
-      if (isAdminPreview) {
-        previewProgresso = { aula: [], lista: [], resumo: [], acertosLista: {}, xpSemana: 0, metasConcluidas: [] };
-        previewAsAtivo = false; previewTurma = TURMAS[0].id; moduloSelecionadoNome = null; aulaSelecionadaId = null;
-        setStudentTab("visao-geral"); $("previewTurmaSelect").value = previewTurma;
-        $("adminPanel").classList.add("hidden"); $("studentPanel").classList.remove("hidden"); $("previewBanner").classList.remove("hidden");
-        $("btnPreviewStudent").textContent = "Voltar ao Admin";
-        await loadStudentData();
-      } else {
-        $("studentPanel").classList.add("hidden"); $("adminPanel").classList.remove("hidden"); $("previewBanner").classList.add("hidden");
-        $("btnPreviewStudent").textContent = "Ver como aluno";
-        await loadAdminData();
-      }
-    }
-
-    $("btnPreviewStudent").addEventListener("click", alternarVisaoAdminAluno);
-    $("btnExitPreview").addEventListener("click", alternarVisaoAdminAluno);
-    $("btnTogglePreviewMode").addEventListener("click", async () => { previewAsAtivo = !previewAsAtivo; await loadStudentData(); });
-    $("previewTurmaSelect").addEventListener("change", async (e) => { previewTurma = e.target.value; moduloSelecionadoNome = null; aulaSelecionadaId = null; await loadStudentData(); });
-    $("filtroAdminTurma").addEventListener("change", () => loadAdminData());
-    $("filtroPagStatus").addEventListener("change", () => loadAdminData());
-    $("filtroMesArrecadacao").addEventListener("change", () => loadAdminData());
-
-    $("tabLoginBtn").addEventListener("click", mostrarAbaLogin);
-    $("tabRegisterBtn").addEventListener("click", () => {
-      $("tabRegisterBtn").classList.add("active"); $("tabLoginBtn").classList.remove("active");
-      $("registerForm").classList.remove("hidden"); $("loginForm").classList.add("hidden"); $("loginMsg").innerHTML = "";
-    });
-
-    document.querySelectorAll("#adminPanel .tabs button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        btn.parentElement.querySelectorAll("button").forEach((b) => { b.classList.remove("active"); $(b.dataset.tab).classList.add("hidden"); });
-        btn.classList.add("active"); $(btn.dataset.tab).classList.remove("hidden");
-      });
-    });
-
-    $("btnRankSemanal").addEventListener("click", () => { rankingModo = "semanal"; $("btnRankSemanal").classList.remove("secondary"); $("btnRankGeral").classList.add("secondary"); loadStudentData(); });
-    $("btnRankGeral").addEventListener("click", () => { rankingModo = "geral"; $("btnRankGeral").classList.remove("secondary"); $("btnRankSemanal").classList.add("secondary"); loadStudentData(); });
-    $("btnVoltarModulos").addEventListener("click", () => { moduloSelecionadoNome = null; aulaSelecionadaId = null; loadStudentData(); });
-    $("btnVoltarParaModulo").addEventListener("click", () => { aulaSelecionadaId = null; loadStudentData(); });
-    $("btnVoltarTodosModulos").addEventListener("click", () => { moduloSelecionadoNome = null; aulaSelecionadaId = null; loadStudentData(); });
-
-    $("loginForm").addEventListener("submit", async (event) => {
-      event.preventDefault(); $("loginMsg").innerHTML = "";
-      const email = $("loginEmail").value.trim(), senha = $("loginSenha").value;
-      if (!email || !senha) return showLoginError("Preencha e-mail e senha.");
-      setLoginLoading(true);
-      try { await signInWithEmailAndPassword(auth, email, senha); salvarUltimoEmail(email); limparFormulariosAuth(); }
-      catch (e) { showLoginError(`Erro ao entrar: ${e.message || e.code}`); setLoginLoading(false); }
-    });
-
-    $("registerForm").addEventListener("submit", async (event) => {
-      event.preventDefault(); $("loginMsg").innerHTML = "";
-      const nome = $("regNome").value.trim(), cpf = cleanCpf($("regCpf").value), whatsapp = cleanPhone($("regWhatsapp").value);
-      const turma = $("regTurma").value, email = $("regEmail").value.trim(), senha = $("regSenha").value;
-      if (!nome || !email || !whatsapp || senha.length < 6) return showLoginError("Preencha nome, WhatsApp com DDD, e-mail e senha (mínimo 6 caracteres).");
-      if (!isValidCpf(cpf)) return showLoginError("CPF inválido.");
-
-      isRegistering = true; setRegisterLoading(true);
-      let createdUser = null;
-      try {
-        const cred = await createUserWithEmailAndPassword(auth, email, senha);
-        createdUser = cred.user;
-        const cpfRef = doc(db, "cpfs", cpf);
-        if ((await getDoc(cpfRef)).exists()) { await deleteUser(createdUser); isRegistering = false; setRegisterLoading(false); return showLoginError("Este CPF já está cadastrado."); }
-        await setDoc(cpfRef, { uid: createdUser.uid, criadoEm: Date.now() });
-        await setDoc(doc(db, "usuarios", createdUser.uid), {
-          nome, cpf, whatsapp, email, turmas: [turma], role: "aluno", ativo: false,
-          progressoAula: [], progressoLista: [], progressoResumo: [], acertosLista: {}, concluidas: [],
-          xpSemana: 0, metasConcluidas: [], ultimoAcesso: Date.now(), ultimaSessaoSeg: 0, tempoTotalSeg: 0, criadoEm: Date.now()
-        });
-        salvarUltimoEmail(email); limparFormulariosAuth(); mostrarAbaLogin(); isRegistering = false;
-        await carregarSessaoUsuario(createdUser);
-      } catch (e) {
-        if (createdUser) { try { await deleteUser(createdUser); } catch (_) {} }
-        isRegistering = false; setRegisterLoading(false);
-        showLoginError(`Erro ao criar conta: ${e.code === "auth/email-already-in-use" ? "E-mail já cadastrado." : (e.message || e.code)}`);
-      }
-    });
-
-    $("btnLogout").addEventListener("click", () => { pararMonitoramentoAcesso(); isAdminPreview = false; limparFormulariosAuth(); signOut(auth); });
-
-    async function carregarSessaoUsuario(user) {
-      try {
-        currentUser = user;
-        const snap = await getDoc(doc(db, "usuarios", user.uid));
-        if (!snap.exists()) { showLoginError(`Perfil não encontrado em usuarios/${user.uid}.`); await signOut(auth); return; }
-        currentProfile = snap.data();
-        isAdminPreview = false; moduloSelecionadoNome = null; aulaSelecionadaId = null;
-        setStudentTab("visao-geral"); salvarUltimoEmail(user.email || currentProfile.email); limparFormulariosAuth();
-        $("userLabel").textContent = `${currentProfile.nome || user.email} (${currentProfile.role})`;
-        $("loginView").classList.add("hidden"); $("appView").classList.remove("hidden");
-        setLoginLoading(false); setRegisterLoading(false);
-        if (currentProfile.role === "admin") {
-          pararMonitoramentoAcesso();
-          $("btnPreviewStudent").classList.remove("hidden"); $("adminPanel").classList.remove("hidden"); $("studentPanel").classList.add("hidden");
-          await loadAdminData();
-        } else {
-          $("btnPreviewStudent").classList.add("hidden"); $("studentPanel").classList.remove("hidden"); $("adminPanel").classList.add("hidden");
-          iniciarMonitoramentoAcesso();
-          await loadStudentData();
-        }
-      } catch (e) { showLoginError(`Erro ao carregar perfil: ${e.message || e.code}`); setLoginLoading(false); setRegisterLoading(false); }
-    }
-
-    onAuthStateChanged(auth, async (user) => {
-      if (isRegistering) return;
-      if (!user) {
-        pararMonitoramentoAcesso();
-        currentUser = null; currentProfile = null; isAdminPreview = false;
-        setLoginLoading(false); setRegisterLoading(false); $("btnPreviewStudent").classList.add("hidden");
-        $("loginView").classList.remove("hidden"); $("appView").classList.add("hidden");
-        limparFormulariosAuth(); mostrarAbaLogin(); return;
-      }
-      await carregarSessaoUsuario(user);
-    });
-
-    async function verificarEConcederMetaSemana(aulasDaTurma, nextProg) {
-      const semanaId = (configGeralCache.semanaId || "").trim();
-      if (!semanaId) return;
-      const aulasMeta = aulasDaTurma.filter((a) => a.metaSemana === true);
-      if (!aulasMeta.length) return;
-      if ((nextProg.metasConcluidas || []).includes(semanaId)) return;
-
-      const cumpriuTodas = aulasMeta.every((a) =>
-        nextProg.aula.includes(a.id) && nextProg.lista.includes(a.id) && nextProg.resumo.includes(a.id)
-      );
-      if (!cumpriuTodas) return;
-
-      const bonusXp = Number(configGeralCache.metaXp) || 100;
-      const novasMetas = [...(nextProg.metasConcluidas || []), semanaId];
-      if (isAdminPreview) {
-        previewProgresso.metasConcluidas = novasMetas;
-        previewProgresso.xpSemana = (previewProgresso.xpSemana || 0) + bonusXp;
-        return;
-      }
-      await updateDoc(doc(db, "usuarios", currentUser.uid), {
-        metasConcluidas: novasMetas,
-        xpSemana: increment(bonusXp)
-      });
-      currentProfile.metasConcluidas = novasMetas;
-      currentProfile.xpSemana = (Number(currentProfile.xpSemana) || 0) + bonusXp;
-    }
-
-    async function salvarProgressoAluno(patch, deltaXp = 0, aulasDaTurma = []) {
-      if (isAdminPreview) {
-        previewProgresso = {
-          ...previewProgresso, ...patch,
-          acertosLista: { ...previewProgresso.acertosLista, ...(patch.acertosLista || {}) },
-          xpSemana: Math.max(0, (previewProgresso.xpSemana || 0) + deltaXp)
-        };
-        await verificarEConcederMetaSemana(aulasDaTurma, previewProgresso);
-        await loadStudentData(); return;
-      }
-      const nextConcluidas = Array.from(new Set([
-        ...(patch.progressoAula || currentProfile.progressoAula || []),
-        ...(patch.progressoLista || currentProfile.progressoLista || []),
-        ...(patch.progressoResumo || currentProfile.progressoResumo || [])
-      ]));
-      const payload = { ...patch, concluidas: nextConcluidas, xpSemana: Math.max(0, (Number(currentProfile.xpSemana) || 0) + deltaXp) };
-      await updateDoc(doc(db, "usuarios", currentUser.uid), payload);
-      currentProfile = { ...currentProfile, ...payload };
-      await verificarEConcederMetaSemana(aulasDaTurma, getProgressoDetalhado(currentProfile));
-      await loadStudentData();
-    }
-
-    function criarCardModuloElemento(mod, prog) {
-      const modTotal = mod.itens.length * 3;
-      let modDone = 0;
-      mod.itens.forEach((a) => { if (prog.aula.includes(a.id)) modDone++; if (prog.lista.includes(a.id)) modDone++; if (prog.resumo.includes(a.id)) modDone++; });
-      const modPct = modTotal ? Math.round((modDone / modTotal) * 100) : 0;
-      const modCompleto = modTotal > 0 && modDone === modTotal;
-      const card = document.createElement("div");
-      card.className = `capa-card ${modCompleto ? "done" : ""}`;
-      card.innerHTML = `<img class="capa-img" src="${mod.capaUrl}" alt="${escapeHtml(mod.nome)}" onerror="this.src='${capaPadraoSvg(mod.nome, "Módulo")}'" /><div class="capa-corpo"><div><div class="row" style="margin-bottom: 6px;"><span class="badge xp">${mod.itens.length} aula(s)</span>${modCompleto ? `<span class="badge modulo-ok">Concluído ✓</span>` : `<span class="muted">${modPct}%</span>`}</div><h4 class="capa-titulo">${escapeHtml(mod.nome)}</h4></div><div class="progress-track" style="margin-top: 0;"><div class="progress-fill ${modCompleto ? "done" : ""}" style="width: ${modPct}%;"></div></div></div>`;
-      card.addEventListener("click", () => { moduloSelecionadoNome = mod.nome; aulaSelecionadaId = null; setStudentTab("modulos"); loadStudentData(); });
-      return card;
-    }
-
-    // ----- VISÃO DO ALUNO -----
-    async function loadStudentData() {
-      const alunoAtivo = isAdminPreview ? previewAsAtivo : currentProfile.ativo === true;
-      const turmasAluno = isAdminPreview ? [previewTurma] : normalizarTurmasUsuario(currentProfile);
-      const prog = isAdminPreview ? previewProgresso : getProgressoDetalhado(currentProfile);
-      $("stTurmasInfo").innerHTML = `<strong>Turma(s):</strong> ${turmasAluno.join(" • ")}`;
-
-      if (isAdminPreview) {
-        $("previewBannerText").textContent = alunoAtivo ? `👁️ Pré-visualização: ${previewTurma} (Ativo).` : `👁️ Pré-visualização: ${previewTurma} (Degustação).`;
-        $("btnTogglePreviewMode").textContent = alunoAtivo ? "Simular Degustação" : "Simular Aluno Ativo";
-      }
-
-      if (!alunoAtivo) {
-        $("stStatusBanner").classList.remove("hidden");
-        $("stStatusBanner").innerHTML = `<div class="row"><div><strong style="color: var(--gold);">Modo degustação:</strong> Acesso às aulas <b>Grátis</b>. Veja a aba de pagamento para liberar tudo.</div><button type="button" class="sm success" id="btnBannerPay">Ver pagamento</button></div>`;
-        $("btnBannerPay").addEventListener("click", () => setStudentTab("pagamentos"));
-      } else { $("stStatusBanner").classList.add("hidden"); }
-
-      const cfgSnap = await getDoc(doc(db, "config", "geral"));
-      const cfg = cfgSnap.exists() ? cfgSnap.data() : {};
-      configGeralCache = cfg;
-      $("stMuralSemana").innerHTML = cfg.muralSemana ? escapeHtml(cfg.muralSemana).replace(/\n/g, "<br>") : "Nenhum aviso geral publicado ainda.";
-      $("stPixInfo").innerHTML = cfg.chavePix ? `<strong>Chave Pix:</strong> ${escapeHtml(cfg.chavePix)}` : "Chave Pix ainda não configurada.";
-      $("btnCopiarPixAluno").classList.toggle("hidden", !cfg.chavePix);
-      $("stCartaoBox").innerHTML = cfg.linkCartao ? `<a href="${cfg.linkCartao}" target="_blank" rel="noopener" class="btn-link success">Pagar com Cartão (InfinitePay)</a>` : "";
-
-      const aulasSnap = await getDocs(collection(db, "aulas"));
-      const todasAulas = aulasSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      const aulasDaTurma = todasAulas.filter((a) => normalizarTurmasAula(a).some((t) => turmasAluno.includes(t)));
-      const modulos = agruparPorModulo(aulasDaTurma);
-
-      const semId = (cfg.semanaId || "Semana atual").trim();
-      const metaXp = Number(cfg.metaXp) || 100;
-      $("stMetaXpBadge").textContent = `+${metaXp} XP bônus`;
-      $("stPlanejamentoSub").textContent = `Referência: ${semId}`;
-      $("stPlanejamentoTexto").innerHTML = cfg.planejamentoTexto ? `<p>${escapeHtml(cfg.planejamentoTexto).replace(/\n/g, "<br>")}</p>` : `<p class="muted">Nenhum planejamento semanal definido ainda.</p>`;
-
-      const aulasMeta = aulasDaTurma.filter((a) => a.metaSemana === true);
-      const metaCumprida = cfg.semanaId && (prog.metasConcluidas || []).includes(cfg.semanaId);
-      if (metaCumprida) {
-        $("stMetaStatusBox").className = "meta-box";
-        $("stMetaStatusBox").innerHTML = `<strong style="color: var(--success);">✓ Meta da semana cumprida! (+${metaXp} XP bônus garantido)</strong>`;
-      } else if (aulasMeta.length) {
-        const feitasMeta = aulasMeta.filter((a) => prog.aula.includes(a.id) && prog.lista.includes(a.id) && prog.resumo.includes(a.id)).length;
-        $("stMetaStatusBox").className = "meta-box pendente";
-        $("stMetaStatusBox").innerHTML = `<strong>Progresso da Meta Semanal: ${feitasMeta}/${aulasMeta.length} aula(s) completa(s)</strong><br><span class="muted">Aulas da meta: ${aulasMeta.map((a) => escapeHtml(a.titulo)).join(", ")}</span>`;
-      } else {
-        $("stMetaStatusBox").className = "meta-box pendente";
-        $("stMetaStatusBox").innerHTML = `<span class="muted">Nenhuma aula marcada como meta nesta semana.</span>`;
-      }
-
-      const usersSnap = await getDocs(collection(db, "usuarios"));
-      const rankRows = [];
-      usersSnap.forEach((d) => {
-        const u = d.data(); if (u.role === "admin") return;
-        const pU = getProgressoDetalhado(u);
-        const modFechadosU = modulos.filter((m) => m.itens.every((al) => pU.aula.includes(al.id) && pU.lista.includes(al.id) && pU.resumo.includes(al.id))).length;
-        rankRows.push({ uid: d.id, nome: u.nome || "Aluno", xpGeral: calcularXpDetalhado(aulasDaTurma, pU, modFechadosU), xpSemana: Number(u.xpSemana) || 0 });
-      });
-
-      const modulosFechadosAtual = modulos.filter((m) => m.itens.every((al) => prog.aula.includes(al.id) && prog.lista.includes(al.id) && prog.resumo.includes(al.id))).length;
-      const xpAtualGeral = calcularXpDetalhado(aulasDaTurma, prog, modulosFechadosAtual);
-      if (isAdminPreview || (currentUser && !rankRows.some((r) => r.uid === currentUser.uid))) {
-        rankRows.push({ uid: currentUser?.uid || "preview", nome: currentProfile?.nome || "Você", xpGeral: xpAtualGeral, xpSemana: prog.xpSemana || 0 });
-      }
-
-      const isSemanal = rankingModo === "semanal";
-      $("stRankingSub").textContent = isSemanal ? "Pontuação acumulada nesta semana." : "Pontuação geral acumulada no curso.";
-      rankRows.sort((a, b) => (isSemanal ? b.xpSemana - a.xpSemana : b.xpGeral - a.xpGeral));
-      $("stRankingLista").innerHTML = rankRows.slice(0, 5).map((r, idx) => `<div class="ranking-item"><div><span class="ranking-pos">#${idx + 1}</span> <strong>${escapeHtml(r.nome)}</strong></div><span class="badge xp">${isSemanal ? r.xpSemana : r.xpGeral} XP</span></div>`).join("") || `<p class="muted">Sem pontuação registrada ainda.</p>`;
-
-      $("stVisaoModulosGrid").innerHTML = "";
-      if (!modulos.length) $("stVisaoModulosGrid").innerHTML = `<p class="muted">Nenhum módulo publicado para a sua turma.</p>`;
-      else modulos.forEach((mod) => $("stVisaoModulosGrid").appendChild(criarCardModuloElemento(mod, prog)));
-
-      if (!moduloSelecionadoNome) {
-        $("stNivelModulos").classList.remove("hidden"); $("stNivelAulasDoModulo").classList.add("hidden"); $("stNivelDetalheAula").classList.add("hidden");
-        $("stListaModulosGrid").innerHTML = "";
-        modulos.forEach((mod) => $("stListaModulosGrid").appendChild(criarCardModuloElemento(mod, prog)));
-      } else {
-        const modAtual = modulos.find((m) => m.nome === moduloSelecionadoNome) || modulos[0];
-        if (!modAtual) { moduloSelecionadoNome = null; aulaSelecionadaId = null; return loadStudentData(); }
-        if (!aulaSelecionadaId) {
-          $("stNivelModulos").classList.add("hidden"); $("stNivelAulasDoModulo").classList.remove("hidden"); $("stNivelDetalheAula").classList.add("hidden");
-          const modTotal = modAtual.itens.length * 3;
-          let modFeitas = 0;
-          modAtual.itens.forEach((al) => { if (prog.aula.includes(al.id)) modFeitas++; if (prog.lista.includes(al.id)) modFeitas++; if (prog.resumo.includes(al.id)) modFeitas++; });
-          $("stModuloAtivoTitulo").textContent = modAtual.nome;
-          $("stModuloProgressoBadge").textContent = `${modTotal ? Math.round((modFeitas / modTotal) * 100) : 0}% concluído`;
-          $("stListaAulasGrid").innerHTML = "";
-          modAtual.itens.forEach((a, idx) => {
-            const liberada = alunoAtivo || a.gratis === true;
-            const aulaFechada = prog.aula.includes(a.id) && prog.lista.includes(a.id) && prog.resumo.includes(a.id);
-            const capaAula = (a.capaUrl || "").trim() || capaPadraoSvg(a.titulo, `Aula ${idx + 1} • ${modAtual.nome}`, "#1e293b", "#0f4c5c");
-            const card = document.createElement("div");
-            card.className = `capa-card ${!liberada ? "locked" : ""} ${aulaFechada ? "done" : ""}`;
-            card.innerHTML = `<img class="capa-img" src="${capaAula}" alt="${escapeHtml(a.titulo)}" onerror="this.src='${capaPadraoSvg(a.titulo, `Aula ${idx + 1}`)}'" /><div class="capa-corpo"><div><div class="row" style="margin-bottom: 6px;"><span class="badge xp">Aula ${idx + 1}</span>${a.metaSemana ? `<span class="badge vencendo">Meta ★</span>` : ""}${!liberada ? `<span class="badge degustacao">🔒 Bloqueada</span>` : (aulaFechada ? `<span class="badge modulo-ok">Concluída ✓</span>` : "")}</div><h4 class="capa-titulo">${escapeHtml(a.titulo)}</h4></div></div>`;
-            card.addEventListener("click", () => { if (!liberada) return setStudentTab("pagamentos"); aulaSelecionadaId = a.id; loadStudentData(); });
-            $("stListaAulasGrid").appendChild(card);
-          });
-        } else {
-          const idxAula = modAtual.itens.findIndex((al) => al.id === aulaSelecionadaId);
-          const a = idxAula >= 0 ? modAtual.itens[idxAula] : modAtual.itens[0];
-          if (!a) { aulaSelecionadaId = null; return loadStudentData(); }
-          $("stNivelModulos").classList.add("hidden"); $("stNivelAulasDoModulo").classList.add("hidden"); $("stNivelDetalheAula").classList.remove("hidden");
-
-          const proximaAula = idxAula >= 0 && idxAula + 1 < modAtual.itens.length ? modAtual.itens[idxAula + 1] : null;
-          const btnProx = $("btnProximaAulaHierarquia");
-          if (proximaAula) {
-            btnProx.classList.remove("hidden"); btnProx.textContent = `Próxima aula: ${proximaAula.titulo} →`;
-            btnProx.onclick = () => { if (!(alunoAtivo || proximaAula.gratis === true)) return setStudentTab("pagamentos"); aulaSelecionadaId = proximaAula.id; loadStudentData(); };
-          } else btnProx.classList.add("hidden");
-
-          const okAula = prog.aula.includes(a.id), okLista = prog.lista.includes(a.id), okResumo = prog.resumo.includes(a.id);
-          const totalQLista = Math.max(1, Number(a.totalQuestoesLista) || 10);
-          const acertosSalvos = prog.acertosLista[a.id];
-          const embed = youtubeEmbedUrl(a.youtubeUrl);
-
-          $("stDetalheAulaConteudo").innerHTML = `
-            <span class="muted">Módulo: <b>${escapeHtml(modAtual.nome)}</b> • Aula ${idxAula + 1} de ${modAtual.itens.length}</span>
-            <h2 style="margin-top: 4px;">${escapeHtml(a.titulo)} ${a.metaSemana ? `<span class="badge vencendo">Meta da Semana ★</span>` : ""}</h2>
-            ${renderEditalBoxHtml(a, "Como aparece nos editais")}
-            <div class="bloco-trilha ${okAula ? "ok" : ""}"><div class="bloco-header"><strong>1. AULA</strong><button type="button" class="sm ${okAula ? "success" : "secondary"} btn-check-aula">${okAula ? "Aula concluída ✓ (+30 XP)" : "Concluir aula"}</button></div>${embed ? `<iframe src="${embed}" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>` : ""}</div>
-            <div class="bloco-trilha ${okLista ? "ok" : ""}"><div class="bloco-header"><strong>2. LISTA DE EXERCÍCIOS</strong>${okLista ? `<span class="badge ativo">Lista concluída ✓</span>` : ""}</div>${a.pdfUrl ? `<a href="${a.pdfUrl}" target="_blank" rel="noopener" class="pdf-link">📄 Abrir lista (PDF)</a>` : ""}<div class="lista-acertos-row"><label>Acertos:</label><input type="number" min="0" max="${totalQLista}" class="inp-acertos" value="${acertosSalvos !== undefined ? acertosSalvos : ""}" /><span class="muted">de <b>${totalQLista}</b></span><button type="button" class="sm ${okLista ? "success" : "primary"} btn-check-lista">${okLista ? "Atualizar acertos ✓" : "Concluir lista"}</button></div></div>
-            <div class="bloco-trilha ${okResumo ? "ok" : ""}"><div class="bloco-header"><strong>3. RESUMO EM PDF</strong><button type="button" class="sm ${okResumo ? "success" : "secondary"} btn-check-resumo">${okResumo ? "Resumo concluído ✓ (+20 XP)" : "Concluir resumo"}</button></div>${a.resumoPdfUrl ? `<a href="${a.resumoPdfUrl}" target="_blank" rel="noopener" class="pdf-link">📑 Abrir resumo (PDF)</a>` : ""}</div>
-            <div class="bloco-trilha"><strong>✉️ Dúvida sobre esta aula</strong><textarea class="txt-duvida-aula" rows="2" placeholder="Envie uma dúvida sobre esta aula..."></textarea><button type="button" class="sm btn-enviar-duvida-aula">Enviar dúvida</button><div class="msg-duvida-aula"></div></div>
-          `;
-
-          const box = $("stDetalheAulaConteudo");
-          box.querySelector(".btn-check-aula").addEventListener("click", () => salvarProgressoAluno({ progressoAula: okAula ? prog.aula.filter((x) => x !== a.id) : [...prog.aula, a.id] }, okAula ? -30 : 30, aulasDaTurma));
-          box.querySelector(".btn-check-lista").addEventListener("click", () => {
-            const rawVal = box.querySelector(".inp-acertos").value;
-            const acertosNum = rawVal === "" ? 0 : Math.max(0, Math.min(totalQLista, Number(rawVal) || 0));
-            salvarProgressoAluno({ progressoLista: Array.from(new Set([...prog.lista, a.id])), acertosLista: { ...prog.acertosLista, [a.id]: acertosNum } }, okLista ? 0 : 30, aulasDaTurma);
-          });
-          box.querySelector(".btn-check-resumo").addEventListener("click", () => salvarProgressoAluno({ progressoResumo: okResumo ? prog.resumo.filter((x) => x !== a.id) : [...prog.resumo, a.id] }, okResumo ? -20 : 20, aulasDaTurma));
-          box.querySelector(".btn-enviar-duvida-aula").addEventListener("click", async () => {
-            const texto = box.querySelector(".txt-duvida-aula").value.trim(); if (!texto) return;
-            await enviarDuvidaParaAdmin(`${modAtual.nome} — ${a.titulo}`, texto);
-            box.querySelector(".txt-duvida-aula").value = ""; box.querySelector(".msg-duvida-aula").innerHTML = `<div class="msg ok">Dúvida enviada!</div>`;
-          });
-        }
-      }
-
-      const totalEtapasTurma = aulasDaTurma.length * 3;
-      let etapasConcluidasTurma = 0;
-      aulasDaTurma.forEach((a) => { if (prog.aula.includes(a.id)) etapasConcluidasTurma++; if (prog.lista.includes(a.id)) etapasConcluidasTurma++; if (prog.resumo.includes(a.id)) etapasConcluidasTurma++; });
-      const xp = calcularXpDetalhado(aulasDaTurma, prog, modulosFechadosAtual);
-      const pctGeral = totalEtapasTurma ? Math.round((etapasConcluidasTurma / totalEtapasTurma) * 100) : 0;
-      const { atual, proximo } = calcularNivel(xp);
-
-      $("gmNivelTitulo").textContent = `Nível: ${atual.nome}`;
-      $("gmSubtitulo").textContent = proximo ? `Faltam ${proximo.min - xp} XP para o nível ${proximo.nome}.` : "Nível máximo!";
-      $("gmXpBadge").textContent = `${xp} XP`; $("gmPct").textContent = `${pctGeral}%`;
-      $("gmEtapas").textContent = `${etapasConcluidasTurma}/${totalEtapasTurma}`; $("gmModulos").textContent = `${modulosFechadosAtual}/${modulos.length}`;
-      $("gmBar").style.width = `${pctGeral}%`;
-      $("gmConquistas").innerHTML = [
-        { nome: "🚀 Primeiro Passo", ok: etapasConcluidasTurma >= 1 },
-        { nome: "📝 Praticante de Lista", ok: prog.lista.length >= 1 },
-        { nome: "⭐ Meta Semanal", ok: (prog.metasConcluidas?.length || 0) >= 1 },
-        { nome: "📚 Mestre de Módulo", ok: modulosFechadosAtual >= 1 },
-        { nome: "🏆 Turma 100%", ok: totalEtapasTurma > 0 && pctGeral === 100 }
-      ].map((c) => `<span class="conquista ${c.ok ? "unlocked" : ""}">${c.nome}</span>`).join("");
-
-      if (isAdminPreview) { $("stVencimentoAlerta").classList.add("hidden"); $("stPagList").innerHTML = `<tr><td colspan="5" class="muted">Pré-visualização.</td></tr>`; return; }
-
-      const duvSnap = await getDocs(query(collection(db, "duvidas"), where("aluno_uid", "==", currentUser.uid)));
-      const minhasDuv = duvSnap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.criadoEm || 0) - (a.criadoEm || 0));
-      if (minhasDuv.length) {
-        $("minhasDuvidasBox").classList.remove("hidden");
-        $("minhasDuvidasBox").innerHTML = `<h4>Minhas dúvidas enviadas</h4>` + minhasDuv.map((dv) => `<div class="bloco-trilha" style="margin-top: 8px; padding: 10px 12px;"><div class="bloco-header"><b>${escapeHtml(dv.assunto || "Geral")}</b><span class="badge ${dv.respondida ? "ativo" : "degustacao"}">${dv.respondida ? "Respondida" : "Enviada"}</span></div><div>${escapeHtml(dv.mensagem)}</div>${dv.resposta ? `<div class="msg ok"><b>Prof. Miguel:</b> ${escapeHtml(dv.resposta)}</div>` : ""}</div>`).join("");
-      } else { $("minhasDuvidasBox").classList.add("hidden"); }
-
-      const pagSnap = await getDocs(query(collection(db, "pagamentos"), where("aluno_uid", "==", currentUser.uid)));
-      const pags = pagSnap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.ordem || 99) - (b.ordem || 99));
-      const diaEntrada = new Date(currentProfile?.criadoEm || Date.now()).getDate();
-
-      let proximoVencendo = null;
-      $("stPagList").innerHTML = pags.map((p) => {
-        const stCalc = classificarStatusPagamento(p, currentProfile);
-        const refMes = MESES_2027.find((m) => m.nome === p.mes);
-        const vencObj = p.vencimentoIso ? new Date(`${p.vencimentoIso}T12:00:00`) : (refMes ? calcularVencimentoMensal(refMes.ano, refMes.mesIdx, diaEntrada) : null);
-        const vencStr = vencObj ? formatDateBR(vencObj) : "-";
-        if (stCalc === "vencendo" && !proximoVencendo) proximoVencendo = { ...p, vencStr };
-        const link = p.linkCartao || cfg.linkCartao || "";
-        return `<tr><td>${escapeHtml(p.mes)}</td><td>${vencStr}</td><td>R$ ${formatBRL(p.valor)}</td><td><span class="badge ${stCalc}">${stCalc === "pago" ? "Pago" : stCalc === "atrasado" ? "Atrasado" : stCalc === "vencendo" ? "Vencendo" : "Pendente"}</span></td><td>${p.status !== "pago" && link ? `<a href="${link}" target="_blank" rel="noopener" class="btn-link sm success">Cartão</a>` : "-"}</td></tr>`;
-      }).join("") || `<tr><td colspan="5" class="muted">Nenhum lançamento.</td></tr>`;
-
-      if (proximoVencendo) {
-        const linkCartao = proximoVencendo.linkCartao || cfg.linkCartao || "";
-        $("stVencimentoAlerta").classList.remove("hidden");
-        $("stVencimentoAlerta").innerHTML = `
-          <div class="row">
-            <div>
-              <strong>⏰ Mensalidade prestes a vencer:</strong> ${escapeHtml(proximoVencendo.mes)} — vence em <b>${proximoVencendo.vencStr}</b> (R$ ${formatBRL(proximoVencendo.valor)}).
-            </div>
-            <div class="actions">
-              ${cfg.chavePix ? `<button type="button" class="sm secondary" id="btnAlertaPix">Pix</button>` : ""}
-              ${linkCartao ? `<a href="${linkCartao}" target="_blank" rel="noopener" class="btn-link sm success">Cartão</a>` : ""}
-            </div>
-          </div>`;
-        const btnPix = $("btnAlertaPix");
-        if (btnPix) {
-          btnPix.addEventListener("click", async () => {
-            try { await navigator.clipboard.writeText(cfg.chavePix); alert(`Chave Pix copiada: ${cfg.chavePix}`); }
-            catch (_) { alert(`Chave Pix: ${cfg.chavePix}`); }
-          });
-        }
-      } else {
-        $("stVencimentoAlerta").classList.add("hidden");
-      }
-    }
-
-    async function enviarDuvidaParaAdmin(assunto, mensagem) {
-      if (isAdminPreview || !currentUser) return;
-      await addDoc(collection(db, "duvidas"), { aluno_uid: currentUser.uid, aluno_nome: currentProfile?.nome || currentUser.email, turmas: normalizarTurmasUsuario(currentProfile), assunto: assunto || "Geral", mensagem, respondida: false, resposta: "", criadoEm: Date.now() });
-      await loadStudentData();
-    }
-
-    $("btnEnviarDuvidaGeral").addEventListener("click", async () => {
-      $("duvidaGeralMsg").innerHTML = "";
-      const assunto = $("duvidaGeralAssunto").value.trim(), texto = $("duvidaGeralTexto").value.trim();
-      if (!texto) return showMsg("duvidaGeralMsg", "Escreva sua dúvida.", "err");
-      await enviarDuvidaParaAdmin(assunto, texto);
-      $("duvidaGeralAssunto").value = ""; $("duvidaGeralTexto").value = "";
-      showMsg("duvidaGeralMsg", "Mensagem enviada!");
-    });
-
-    // ----- VISÃO DO ADMIN -----
-    async function loadAdminData() {
-      const cfgSnap = await getDoc(doc(db, "config", "geral"));
-      const cfg = cfgSnap.exists() ? cfgSnap.data() : {};
-      configGeralCache = cfg;
-      $("cfgMuralSemana").value = cfg.muralSemana || "";
-      $("cfgPix").value = cfg.chavePix || "";
-      $("cfgLinkCartao").value = cfg.linkCartao || "";
-      $("cfgBemolVenc").value = cfg.bemolVencimento || "";
-      $("cfgBemolValor").value = cfg.bemolValor || "";
-      $("cfgBemolPago").checked = cfg.bemolPago === true;
-      $("cfgSemanaId").value = cfg.semanaId || "";
-      $("cfgMetaXp").value = cfg.metaXp || 100;
-      $("cfgPlanejamentoTexto").value = cfg.planejamentoTexto || "";
-      atualizarAlertaBemolAdmin(cfg);
-
-      const aulasSnap = await getDocs(collection(db, "aulas"));
-      const todasAulas = aulasSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      const totalEtapasSistema = todasAulas.length * 3;
-      atualizarListaModulosUI(todasAulas);
-
-      const filtroTurma = $("filtroAdminTurma").value;
-      const aulasFiltradas = filtroTurma === "TODAS" ? todasAulas : todasAulas.filter((a) => normalizarTurmasAula(a).includes(filtroTurma));
-      const modulos = agruparPorModulo(aulasFiltradas);
-
-      $("adAulasList").innerHTML = modulos.map((mod) => `
-        <div class="modulo-bloco-admin">
-          <div class="row" style="margin-bottom: 10px;"><div><span class="badge xp">Módulo</span><h4 style="margin: 4px 0 0 0;">${escapeHtml(mod.nome)}</h4></div><span class="badge xp">${mod.itens.length} aula(s)</span></div>
-          ${mod.itens.map((a) => `<div class="bloco-trilha row" data-aula-id="${a.id}"><div><strong>${escapeHtml(a.titulo)}</strong> <span class="badge ${a.gratis ? "ativo" : "degustacao"}">${a.gratis ? "Grátis" : "Exclusiva"}</span> ${a.metaSemana ? `<span class="badge vencendo">Meta ★</span>` : ""}<br><span class="muted">${escapeHtml(normalizarTurmasAula(a).join(" • "))}</span>${renderEditalBoxHtml(a, "Editais")}</div><div class="actions"><button type="button" class="sm secondary btn-meta">${a.metaSemana ? "Tirar da meta" : "Colocar na meta"}</button><button type="button" class="sm secondary btn-gratis">${a.gratis ? "Restringir" : "Tornar grátis"}</button><button type="button" class="danger sm btn-del-aula">Excluir</button></div></div>`).join("")}
-        </div>`).join("") || `<p class="muted">Nenhuma aula encontrada.</p>`;
-
-      $("adAulasList").querySelectorAll(".btn-meta").forEach((btn) => btn.addEventListener("click", async () => {
-        const id = btn.closest("[data-aula-id]").dataset.aulaId; const al = todasAulas.find((x) => x.id === id);
-        await updateDoc(doc(db, "aulas", id), { metaSemana: !al?.metaSemana }); loadAdminData();
-      }));
-      $("adAulasList").querySelectorAll(".btn-gratis").forEach((btn) => btn.addEventListener("click", async () => {
-        const id = btn.closest("[data-aula-id]").dataset.aulaId; const al = todasAulas.find((x) => x.id === id);
-        await updateDoc(doc(db, "aulas", id), { gratis: !al?.gratis }); loadAdminData();
-      }));
-      $("adAulasList").querySelectorAll(".btn-del-aula").forEach((btn) => btn.addEventListener("click", async () => {
-        const id = btn.closest("[data-aula-id]").dataset.aulaId;
-        if (confirm("Excluir esta aula?")) { await deleteDoc(doc(db, "aulas", id)); loadAdminData(); }
-      }));
-
-      const usersSnap = await getDocs(collection(db, "usuarios"));
-      const alunosMap = new Map();
-      const todosEmails = [];
-      $("adAlunosList").innerHTML = ""; $("adAcessosList").innerHTML = ""; $("pagAluno").innerHTML = ""; $("adAvisoSemanaList").innerHTML = "";
-      let qtdAlunos = 0;
-
-      const listaAlunosArr = [];
-      usersSnap.forEach((d) => { const u = d.data(); if (u.role !== "admin") listaAlunosArr.push({ id: d.id, ...u }); });
-      listaAlunosArr.sort((a, b) => (b.ultimoAcesso || 0) - (a.ultimoAcesso || 0));
-
-      listaAlunosArr.forEach((u) => {
-        qtdAlunos++; alunosMap.set(u.id, u);
-        if (u.email) todosEmails.push(u.email);
-        const isAtivo = u.ativo === true, turmasU = normalizarTurmasUsuario(u), pDet = getProgressoDetalhado(u);
-        const feitas = pDet.aula.length + pDet.lista.length + pDet.resumo.length;
-        const pct = totalEtapasSistema ? Math.round((feitas / totalEtapasSistema) * 100) : 0;
-        const dtEntrada = new Date(u.criadoEm || Date.now());
-
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><strong>${escapeHtml(u.nome)}</strong><br><span class="muted">${u.whatsapp ? formatPhone(u.whatsapp) : "Sem WhatsApp"}</span></td>
-          <td>${u.cpf ? formatCpf(u.cpf) : "-"}</td>
-          <td>${escapeHtml(turmasU.join(" • "))}</td>
-          <td>${formatDateBR(dtEntrada)}<br><span class="muted">Dia ${dtEntrada.getDate()}</span></td>
-          <td>${formatDataHoraBR(u.ultimoAcesso)}<br><span class="muted">${formatDuracao(u.tempoTotalSeg)}</span></td>
-          <td><span class="badge ${isAtivo ? "ativo" : "degustacao"}">${isAtivo ? "Ativo" : "Degustação"}</span></td>
-          <td><b>${feitas}/${totalEtapasSistema}</b> (${pct}%)</td>
-          <td class="actions">
-            <button type="button" class="sm secondary">Editar</button>
-            <button type="button" class="sm ${isAtivo ? "secondary" : "success"}">${isAtivo ? "Degustação" : "Liberar"}</button>
-            <button type="button" class="danger sm">Remover</button>
-          </td>`;
-        const [btnEdit, btnAtivo, btnDel] = tr.querySelectorAll("button");
-        btnEdit.addEventListener("click", () => {
-          editingAlunoId = u.id;
-          $("editAlunoTurmasTitulo").textContent = `Editar ${u.nome}`;
-          $("editAlunoWhatsapp").value = u.whatsapp ? formatPhone(u.whatsapp) : "";
-          renderTurmasCheckboxes("editAlunoTurmasChecks", turmasU, "edit_");
-          $("editAlunoTurmasBox").classList.remove("hidden");
-        });
-        btnAtivo.addEventListener("click", async () => { await updateDoc(doc(db, "usuarios", u.id), { ativo: !isAtivo }); loadAdminData(); });
-        btnDel.addEventListener("click", async () => {
-          if (confirm(`Remover ${u.nome}?`)) { await deleteDoc(doc(db, "usuarios", u.id)); if (u.cpf) { try { await deleteDoc(doc(db, "cpfs", cleanCpf(u.cpf))); } catch (_) {} } loadAdminData(); }
-        });
-        $("adAlunosList").appendChild(tr);
-
-        const trAcc = document.createElement("tr");
-        trAcc.innerHTML = `<td><strong>${escapeHtml(u.nome)}</strong></td><td>${escapeHtml(turmasU.join(" • "))}</td><td>${formatDataHoraBR(u.ultimoAcesso)}</td><td>${formatDuracao(u.ultimaSessaoSeg)}</td><td><b>${formatDuracao(u.tempoTotalSeg)}</b></td><td>${escapeHtml(u.ultimaAba || "-")}</td>`;
-        $("adAcessosList").appendChild(trAcc);
-
-        const msgWpp = montarTextoSemana(cfg, u.nome);
-        const mailUrl = u.email ? `mailto:${encodeURIComponent(u.email)}?subject=${encodeURIComponent(`Salinha de Geografia - Planejamento ${cfg.semanaId || "da Semana"}`)}&body=${encodeURIComponent(msgWpp)}` : "#";
-        const trAv = document.createElement("tr");
-        trAv.innerHTML = `<td><strong>${escapeHtml(u.nome)}</strong></td><td>${u.whatsapp ? formatPhone(u.whatsapp) : "-"}</td><td>${escapeHtml(u.email || "-")}</td><td class="actions"><button type="button" class="sm wpp btn-wpp-aviso">WhatsApp</button>${u.email ? `<a href="${mailUrl}" target="_blank" rel="noopener" class="btn-link sm secondary">E-mail</a>` : ""}</td>`;
-        trAv.querySelector(".btn-wpp-aviso").addEventListener("click", () => abrirWhatsAppSeguro(u.whatsapp, msgWpp));
-        $("adAvisoSemanaList").appendChild(trAv);
-
-        const opt = document.createElement("option"); opt.value = u.id; opt.textContent = u.nome; $("pagAluno").appendChild(opt);
-      });
-      if (!qtdAlunos) $("adAlunosList").innerHTML = `<tr><td colspan="8" class="muted">Nenhum aluno cadastrado.</td></tr>`;
-
-      const assuntoTodos = encodeURIComponent(`Salinha de Geografia - Planejamento ${cfg.semanaId || "da Semana"}`);
-      const corpoTodos = encodeURIComponent(montarTextoSemana(cfg));
-      $("btnEmailTodosSemana").href = todosEmails.length ? `mailto:?bcc=${todosEmails.map(encodeURIComponent).join(",")}&subject=${assuntoTodos}&body=${corpoTodos}` : "#";
-
-      const duvSnap = await getDocs(collection(db, "duvidas"));
-      const duvidas = duvSnap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.criadoEm || 0) - (a.criadoEm || 0));
-      $("adDuvidasList").innerHTML = duvidas.map((dv) => `<div class="bloco-trilha" data-duv-id="${dv.id}"><div class="bloco-header"><div><strong>${escapeHtml(dv.aluno_nome || "Aluno")}</strong> <span class="muted">• ${escapeHtml(dv.assunto || "Geral")}</span></div><span class="badge ${dv.respondida ? "ativo" : "degustacao"}">${dv.respondida ? "Atendida" : "Pendente"}</span></div><p style="margin-bottom: 8px;">${escapeHtml(dv.mensagem)}</p><textarea class="txt-resp-admin" rows="2">${escapeHtml(dv.resposta || "")}</textarea><div class="actions"><button type="button" class="sm success btn-resp">Salvar resposta</button><button type="button" class="sm danger btn-del-duv">Excluir</button></div></div>`).join("") || `<p class="muted">Nenhuma dúvida.</p>`;
-      $("adDuvidasList").querySelectorAll(".btn-resp").forEach((btn) => btn.addEventListener("click", async () => { const box = btn.closest("[data-duv-id]"); await updateDoc(doc(db, "duvidas", box.dataset.duvId), { resposta: box.querySelector(".txt-resp-admin").value.trim(), respondida: true }); loadAdminData(); }));
-      $("adDuvidasList").querySelectorAll(".btn-del-duv").forEach((btn) => btn.addEventListener("click", async () => { await deleteDoc(doc(db, "duvidas", btn.closest("[data-duv-id]").dataset.duvId)); loadAdminData(); }));
-
-      const pagSnap = await getDocs(collection(db, "pagamentos"));
-      const pags = pagSnap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.aluno_nome || "").localeCompare(b.aluno_nome || "") || (a.ordem || 99) - (b.ordem || 99));
-      const mesFiltroArrec = $("filtroMesArrecadacao").value || MESES_2027[0].nome;
-
-      let arrecadadoMes = 0, arrecadadoAno = 0, pagosQtd = 0, vencQtd = 0, atrasQtd = 0, atrasVal = 0, pendQtd = 0, pendVal = 0;
-      const enriquecidos = pags.map((p) => {
-        const al = alunosMap.get(p.aluno_uid) || {};
-        const stCalc = classificarStatusPagamento(p, al);
-        const diaEntrada = new Date(al.criadoEm || Date.now()).getDate();
-        const refMes = MESES_2027.find((m) => m.nome === p.mes);
-        const vencStr = p.vencimentoIso ? formatDateBR(new Date(`${p.vencimentoIso}T12:00:00`)) : (refMes ? formatDateBR(calcularVencimentoMensal(refMes.ano, refMes.mesIdx, diaEntrada)) : "-");
-        const val = Number(p.valor) || 0;
-        if (stCalc === "pago") {
-          pagosQtd++; arrecadadoAno += val;
-          if (p.mes === mesFiltroArrec) arrecadadoMes += val;
-        } else {
-          pendQtd++; pendVal += val;
-          if (stCalc === "vencendo") vencQtd++;
-          if (stCalc === "atrasado") { atrasQtd++; atrasVal += val; }
-        }
-        return { ...p, stCalc, vencStr, whatsapp: al.whatsapp || "" };
-      });
-
-      $("kpiArrecadadoMes").textContent = `R$ ${formatBRL(arrecadadoMes)}`; $("kpiArrecadadoMesLbl").textContent = mesFiltroArrec;
-      $("kpiArrecadadoAno").textContent = `R$ ${formatBRL(arrecadadoAno)}`; $("kpiPagosQtd").textContent = `${pagosQtd} pago(s)`;
-      $("kpiVencendoQtd").textContent = vencQtd;
-      $("kpiAtrasadosQtd").textContent = atrasQtd; $("kpiAtrasadosValor").textContent = `R$ ${formatBRL(atrasVal)}`;
-      $("kpiPendentesValor").textContent = `R$ ${formatBRL(pendVal)}`; $("kpiPendentesQtd").textContent = `${pendQtd} lançamento(s)`;
-
-      ultimoRelatorioCsv = enriquecidos.map((r) => ({ aluno: r.aluno_nome || r.aluno_uid, whatsapp: r.whatsapp ? formatPhone(r.whatsapp) : "", mes: r.mes, vencimento: r.vencStr, valor: formatBRL(r.valor), status: r.stCalc }));
-
-      const filtroSt = $("filtroPagStatus").value;
-      const exibidos = filtroSt === "TODOS" ? enriquecidos : enriquecidos.filter((r) => r.stCalc === filtroSt);
-      $("adPagList").innerHTML = "";
-      exibidos.forEach((p) => {
-        const msgCob = montarMensagemCobranca(p.aluno_nome || "Aluno", p.mes, p.valor, p.vencStr, p.stCalc);
-        const tr = document.createElement("tr");
-        tr.innerHTML = `<td><strong>${escapeHtml(p.aluno_nome || p.aluno_uid)}</strong><br><span class="muted">${p.whatsapp ? formatPhone(p.whatsapp) : "Sem tel"}</span></td><td>${escapeHtml(p.mes)}</td><td>${p.vencStr}</td><td>R$ ${formatBRL(p.valor)}</td><td><span class="badge ${p.stCalc}">${p.stCalc === "pago" ? "Pago" : p.stCalc === "atrasado" ? "Atrasado" : p.stCalc === "vencendo" ? "Vencendo" : "Pendente"}</span></td><td class="actions">${p.status !== "pago" ? `<button type="button" class="sm wpp btn-wpp-cob">WhatsApp</button>` : ""}<button type="button" class="sm ${p.status === "pago" ? "secondary" : "success"}">${p.status === "pago" ? "Pendente" : "Marcar pago"}</button><button type="button" class="danger sm">Excluir</button></td>`;
-        const btnWpp = tr.querySelector(".btn-wpp-cob");
-        if (btnWpp) btnWpp.addEventListener("click", () => abrirWhatsAppSeguro(p.whatsapp, msgCob));
-        const acaoBtns = Array.from(tr.querySelectorAll("button")).filter((b) => !b.classList.contains("btn-wpp-cob"));
-        acaoBtns[0].addEventListener("click", async () => { await updateDoc(doc(db, "pagamentos", p.id), { status: p.status === "pago" ? "pendente" : "pago" }); loadAdminData(); });
-        acaoBtns[1].addEventListener("click", async () => { if (confirm("Excluir pagamento?")) { await deleteDoc(doc(db, "pagamentos", p.id)); loadAdminData(); } });
-        $("adPagList").appendChild(tr);
-      });
-      if (!exibidos.length) $("adPagList").innerHTML = `<tr><td colspan="6" class="muted">Nenhum lançamento.</td></tr>`;
-    }
-
-    $("btnCopiarMsgSemana").addEventListener("click", async () => {
-      const txt = montarTextoSemana(configGeralCache);
-      try { await navigator.clipboard.writeText(txt); showMsg("msgCopiaSemana", "Mensagem copiada! Só colar no grupo do WhatsApp."); }
-      catch (_) { showMsg("msgCopiaSemana", "Não foi possível copiar automaticamente.", "err"); }
-    });
-
-    $("btnExportarCsv").addEventListener("click", () => {
-      if (!ultimoRelatorioCsv.length) return alert("Sem dados para exportar.");
-      const header = "Aluno;WhatsApp;Mes;Vencimento;Valor;Status";
-      const lines = ultimoRelatorioCsv.map((r) => [r.aluno, r.whatsapp, r.mes, r.vencimento, r.valor, r.status].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";"));
-      const blob = new Blob(["\uFEFF" + [header, ...lines].join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "relatorio_salinha_2027.csv"; a.click(); URL.revokeObjectURL(url);
-    });
-
-    $("btnSalvarTurmasAluno").addEventListener("click", async () => {
-      if (!editingAlunoId) return;
-      const escolhidas = getCheckedTurmas("editAlunoTurmasChecks");
-      if (!escolhidas.length) return alert("Selecione pelo menos uma turma.");
-      await updateDoc(doc(db, "usuarios", editingAlunoId), { turmas: escolhidas, whatsapp: cleanPhone($("editAlunoWhatsapp").value) });
-      editingAlunoId = null; $("editAlunoTurmasBox").classList.add("hidden"); await loadAdminData();
-    });
-    $("btnCancelarTurmasAluno").addEventListener("click", () => { editingAlunoId = null; $("editAlunoTurmasBox").classList.add("hidden"); });
-
-    $("btnAddAula").addEventListener("click", async () => {
-      $("aulaMsg").innerHTML = "";
-      const titulo = $("aulaTitulo").value.trim(), modulo = $("aulaModulo").value.trim() || "Módulo Geral", turmasSel = getCheckedTurmas("aulaTurmasChecks");
-      if (!titulo) return showMsg("aulaMsg", "Informe o título da aula.", "err");
-      if (!turmasSel.length) return showMsg("aulaMsg", "Selecione pelo menos uma turma.", "err");
-      registrarModuloLocal(modulo);
-      const btn = $("btnAddAula"); btn.disabled = true; btn.textContent = "Publicando...";
-      try {
-        const urlAulaUp = await uploadCapaSeHouver("aulaCapaFile", "aulas");
-        const urlModUp = await uploadCapaSeHouver("moduloCapaFile", "modulos");
-        await addDoc(collection(db, "aulas"), {
-          titulo, modulo, capaUrl: urlAulaUp || $("aulaCapaUrl").value.trim(), moduloCapaUrl: urlModUp || $("moduloCapaUrl").value.trim(),
-          editaisObj: coletarEditaisDoForm(), turmas: turmasSel, youtubeUrl: $("aulaYoutube").value.trim(), pdfUrl: $("aulaPdf").value.trim(),
-          totalQuestoesLista: Math.max(1, Number($("aulaTotalQuestoesLista").value) || 10), resumoPdfUrl: $("aulaResumoPdf").value.trim(),
-          gratis: $("aulaGratis").checked, metaSemana: $("aulaMetaSemana").checked, criadoEm: Date.now()
-        });
-        $("aulaTitulo").value = ""; $("aulaCapaUrl").value = ""; $("aulaCapaFile").value = ""; $("moduloCapaFile").value = "";
-        limparEditaisDoForm(); $("aulaYoutube").value = ""; $("aulaPdf").value = ""; $("aulaResumoPdf").value = ""; $("aulaGratis").checked = false; $("aulaMetaSemana").checked = false;
-        showMsg("aulaMsg", "Aula publicada!"); await loadAdminData();
-      } catch (e) { showMsg("aulaMsg", `Erro: ${e.message || e.code}`, "err"); }
-      finally { btn.disabled = false; btn.textContent = "Publicar Aula"; }
-    });
-
-    $("btnAddAluno").addEventListener("click", async () => {
-      $("alunoMsg").innerHTML = "";
-      const uid = $("alunoUid").value.trim(), nome = $("alunoNome").value.trim(), cpf = cleanCpf($("alunoCpf").value), whatsapp = cleanPhone($("alunoWhatsapp").value);
-      const email = $("alunoEmail").value.trim(), turma = $("alunoTurma").value;
-      if (!uid || !nome) return showMsg("alunoMsg", "Informe UID e nome.", "err");
-      if (cpf && !isValidCpf(cpf)) return showMsg("alunoMsg", "CPF inválido.", "err");
-      try {
-        if (cpf) { const cpfRef = doc(db, "cpfs", cpf); const s = await getDoc(cpfRef); if (s.exists() && s.data().uid !== uid) return showMsg("alunoMsg", "CPF já vinculado.", "err"); await setDoc(cpfRef, { uid, criadoEm: Date.now() }); }
-        await setDoc(doc(db, "usuarios", uid), { nome, cpf, whatsapp, email, turmas: [turma], role: "aluno", ativo: false, progressoAula: [], progressoLista: [], progressoResumo: [], acertosLista: {}, concluidas: [], xpSemana: 0, metasConcluidas: [], ultimoAcesso: null, ultimaSessaoSeg: 0, tempoTotalSeg: 0, criadoEm: Date.now() });
-        $("alunoUid").value = ""; $("alunoNome").value = ""; $("alunoCpf").value = ""; $("alunoWhatsapp").value = ""; $("alunoEmail").value = "";
-        showMsg("alunoMsg", `Aluno "${nome}" salvo!`); await loadAdminData();
-      } catch (e) { showMsg("alunoMsg", `Erro: ${e.message || e.code}`, "err"); }
-    });
-
-    $("btnAddPag").addEventListener("click", async () => {
-      $("pagMsg").innerHTML = "";
-      const sel = $("pagAluno"); if (!sel.value) return showMsg("pagMsg", "Nenhum aluno.", "err");
-      const mes = $("pagMes").value.trim(), valor = Number($("pagValor").value), vencIso = $("pagVencimento").value;
-      if (!mes || !valor) return showMsg("pagMsg", "Informe mês e valor.", "err");
-      const idx = MESES_2027.findIndex((m) => m.nome === mes);
-      try {
-        await addDoc(collection(db, "pagamentos"), { aluno_uid: sel.value, aluno_nome: sel.options[sel.selectedIndex].text, mes, ordem: idx >= 0 ? idx + 1 : 99, valor, vencimentoIso: vencIso || "", linkCartao: $("pagLinkCartao").value.trim(), status: "pendente" });
-        $("pagMes").value = ""; $("pagVencimento").value = ""; $("pagLinkCartao").value = ""; showMsg("pagMsg", "Lançado!"); await loadAdminData();
-      } catch (e) { showMsg("pagMsg", `Erro: ${e.message || e.code}`, "err"); }
-    });
-
-    $("btnGerarAno").addEventListener("click", async () => {
-      $("pagMsg").innerHTML = "";
-      const sel = $("pagAluno"); if (!sel.value) return showMsg("pagMsg", "Nenhum aluno.", "err");
-      const valor = Number($("pagValor").value); if (!valor) return showMsg("pagMsg", "Informe o valor.", "err");
-      const alunoNome = sel.options[sel.selectedIndex].text;
-      if (!confirm(`Gerar Fev–Nov/2027 para ${alunoNome}?`)) return;
-      try {
-        const existingSnap = await getDocs(query(collection(db, "pagamentos"), where("aluno_uid", "==", sel.value)));
-        const existingMeses = new Set(existingSnap.docs.map((d) => d.data().mes));
-        let criados = 0;
-        for (let i = 0; i < MESES_2027.length; i++) {
-          const m = MESES_2027[i]; if (existingMeses.has(m.nome)) continue;
-          await addDoc(collection(db, "pagamentos"), { aluno_uid: sel.value, aluno_nome: alunoNome, mes: m.nome, ordem: i + 1, valor, vencimentoIso: "", linkCartao: $("pagLinkCartao").value.trim(), status: "pendente" });
-          criados++;
-        }
-        showMsg("pagMsg", `${criados} mensalidade(s) gerada(s)!`); await loadAdminData();
-      } catch (e) { showMsg("pagMsg", `Erro: ${e.message || e.code}`, "err"); }
-    });
-
-    $("btnSaveCfg").addEventListener("click", async () => {
-      $("cfgMsg").innerHTML = "";
-      try {
-        await setDoc(doc(db, "config", "geral"), {
-          muralSemana: $("cfgMuralSemana").value.trim(),
-          chavePix: $("cfgPix").value.trim(),
-          linkCartao: $("cfgLinkCartao").value.trim(),
-          bemolVencimento: $("cfgBemolVenc").value || "",
-          bemolValor: Number($("cfgBemolValor").value) || 0,
-          bemolPago: $("cfgBemolPago").checked,
-          semanaId: $("cfgSemanaId").value.trim(),
-          metaXp: Math.max(10, Number($("cfgMetaXp").value) || 100),
-          planejamentoTexto: $("cfgPlanejamentoTexto").value.trim()
-        });
-        showMsg("cfgMsg", "Configurações, mural e semana salvos!");
-        await loadAdminData();
-      } catch (e) { showMsg("cfgMsg", `Erro: ${e.message || e.code}`, "err"); }
-    });
-  </script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
