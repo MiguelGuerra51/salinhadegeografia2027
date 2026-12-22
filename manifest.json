@@ -1,0 +1,21 @@
+{
+  "name": "Salinha de Geografia 2027",
+  "short_name": "Salinha Geo",
+  "description": "Plataforma de estudos da Salinha de Geografia — PSC, SIS, MACRO, PSI, ENEM, UERR e UFRR.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#1d4ed8",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
