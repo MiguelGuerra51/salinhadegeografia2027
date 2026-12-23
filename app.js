@@ -22,13 +22,13 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCLxPdVbJipY4P0flZMSTbm5ZgW2SnViog",
+  apiKey: "AIzaSyCLxPdVbJipY4POflZMSTbm5ZgW2SnViog",
   authDomain: "salinhadegeografia2027.firebaseapp.com",
   projectId: "salinhadegeografia2027",
   storageBucket: "salinhadegeografia2027.firebasestorage.app",
   messagingSenderId: "953871366365",
   appId: "1:953871366365:web:b27df790205438ebd4c334",
-  measurementId: "G-VBE88L0RTW"
+  measurementId: "G-VBE80L0RTW"
 };
 
 const app = initializeApp(firebaseConfig);
