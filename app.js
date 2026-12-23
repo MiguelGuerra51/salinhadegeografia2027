@@ -37,18 +37,24 @@ const firebaseConfig = {
   measurementId: "G-VBE80L0RTW"
 };
 
+// 4 turmas principais
 export const TURMAS_FIXAS = [
-  { id: "PSC/SIS - Etapa 1", label: "PSC/SIS — Etapa 1" },
-  { id: "PSC/SIS - Etapa 2", label: "PSC/SIS — Etapa 2" },
-  { id: "PSC/SIS - Etapa 3", label: "PSC/SIS — Etapa 3" },
-  { id: "MACRO-UEA", label: "MACRO-UEA" },
-  { id: "PSI-UFAM", label: "PSI-UFAM" },
-  { id: "ENEM", label: "ENEM" },
-  { id: "UFRR", label: "UFRR" },
-  { id: "UERR", label: "UERR" }
+  { id: "1ª Etapa", label: "1ª Etapa (PSC/SIS)" },
+  { id: "2ª Etapa", label: "2ª Etapa (PSC/SIS)" },
+  { id: "3ª Etapa", label: "3ª Etapa (PSC/SIS)" },
+  { id: "Geral", label: "Geral (Vestibulares)" }
 ];
 
-export const FOCOS_BANCAS = TURMAS_FIXAS.map((t) => t.id);
+// Bancas clicáveis (múltipla escolha) para quem é da turma Geral
+export const BANCAS_GERAL = [
+  "MACRO-UEA",
+  "PSI-UFAM",
+  "ENEM",
+  "UFRR",
+  "UERR"
+];
+
+const MAX_CAPA_BYTES = 500 * 1024; // 500 KB
 
 const MESES_2027 = [
   { nome: "Fevereiro/2027", ano: 2027, mesIdx: 1 },
@@ -89,7 +95,7 @@ let isRegistering = false;
 // Estado do "Ver como aluno"
 let isAdminPreview = false;
 let previewAsAtivo = false; // false = Degustação | true = Aluno Ativo
-let previewTurma = "PSI-UFAM";
+let previewTurma = "Geral";
 let previewProgresso = {
   aula: [],
   lista: [],
@@ -98,6 +104,11 @@ let previewProgresso = {
   xpSemana: 0,
   metasConcluidas: []
 };
+
+// Estado de navegação Módulos -> Aulas -> Detalhe
+let modulosCacheAluno = [];
+let moduloAtivoNome = null;
+let aulaAtivaId = null;
 
 let ultimoRelatorioCsv = [];
 let configGeralCache = {};
@@ -167,26 +178,30 @@ function setRegisterLoading(v) {
   }
 }
 
-function renderTurmasCheckboxes(containerId, selecionadas = [], prefix = "") {
+function renderCheckboxes(containerId, items, selecionados = [], prefix = "") {
   const box = $(containerId);
   if (!box) return;
-  const setSel = new Set(selecionadas);
-  box.innerHTML = TURMAS_FIXAS.map(
-    (t, idx) => `
-      <label class="check-row">
-        <input type="checkbox" id="${prefix}turma_${idx}" value="${t.id}" ${setSel.has(t.id) ? "checked" : ""} />
-        <span>${t.label}</span>
-      </label>`
-  ).join("");
+  const setSel = new Set(selecionados);
+  box.innerHTML = items
+    .map((item, idx) => {
+      const id = typeof item === "string" ? item : item.id;
+      const label = typeof item === "string" ? item : item.label;
+      return `
+        <label class="check-row">
+          <input type="checkbox" id="${prefix}${idx}" value="${escapeHtml(id)}" ${setSel.has(id) ? "checked" : ""} />
+          <span>${escapeHtml(label)}</span>
+        </label>`;
+    })
+    .join("");
 }
 
-function getCheckedTurmas(containerId) {
+function getCheckedValues(containerId) {
   const box = $(containerId);
   if (!box) return [];
   return Array.from(box.querySelectorAll('input[type="checkbox"]:checked')).map((el) => el.value);
 }
 
-function popularSelectTurmas(selectId, valorPadrao = "PSI-UFAM", incluirTodas = false) {
+function popularSelectTurmas(selectId, valorPadrao = "Geral", incluirTodas = false) {
   const sel = $(selectId);
   if (!sel) return;
   const prefix = incluirTodas ? `<option value="TODAS">Todas as turmas</option>` : "";
@@ -194,31 +209,42 @@ function popularSelectTurmas(selectId, valorPadrao = "PSI-UFAM", incluirTodas = 
   if (valorPadrao) sel.value = valorPadrao;
 }
 
-function popularSelectFoco(selectId, valorPadrao = "PSI-UFAM") {
-  const sel = $(selectId);
-  if (!sel) return;
-  sel.innerHTML = FOCOS_BANCAS.map((f) => `<option value="${f}">${f}</option>`).join("");
-  if (valorPadrao) sel.value = valorPadrao;
+function atualizarVisibilidadeBancasCadastro() {
+  const turma = $("regTurma")?.value;
+  let box = $("regBancasBox");
+  if (!box && $("regTurma")) {
+    box = document.createElement("div");
+    box.id = "regBancasBox";
+    box.className = "turmas-box";
+    box.innerHTML = `<div class="muted" style="margin-bottom:6px;"><strong>Quais vestibulares você vai fazer?</strong> (pode marcar mais de um)</div><div id="regBancasChecks"></div>`;
+    $("regTurma").insertAdjacentElement("afterend", box);
+    renderCheckboxes("regBancasChecks", BANCAS_GERAL, [], "reg_banca_");
+  }
+  if (box) box.classList.toggle("hidden", turma !== "Geral");
 }
 
 function normalizarTurmasUsuario(u) {
-  return Array.isArray(u?.turmas) && u.turmas.length ? u.turmas : u?.turma ? [u.turma] : ["PSI-UFAM"];
+  return Array.isArray(u?.turmas) && u.turmas.length ? u.turmas : u?.turma ? [u.turma] : ["Geral"];
+}
+
+function normalizarBancasUsuario(u) {
+  return Array.isArray(u?.bancas) ? u.bancas : [];
 }
 
 function normalizarTurmasAula(a) {
-  return Array.isArray(a?.turmas) && a.turmas.length ? a.turmas : a?.turma ? [a.turma] : FOCOS_BANCAS;
+  return Array.isArray(a?.turmas) && a.turmas.length ? a.turmas : a?.turma ? [a.turma] : TURMAS_FIXAS.map((t) => t.id);
 }
 
 function initSeletoresFixos() {
-  renderTurmasCheckboxes("aulaTurmasChecks", ["PSI-UFAM"], "nova_");
-  popularSelectFoco("aula-foco", "PSI-UFAM");
-  popularSelectTurmas("regTurma", "PSI-UFAM");
-  popularSelectTurmas("alunoTurma", "PSI-UFAM");
+  renderCheckboxes("aulaTurmasChecks", TURMAS_FIXAS, ["Geral"], "nova_turma_");
+  popularSelectTurmas("regTurma", "Geral");
+  popularSelectTurmas("alunoTurma", "Geral");
   popularSelectTurmas("previewTurmaSelect", previewTurma);
   popularSelectTurmas("filtroAdminTurma", "TODAS", true);
   if ($("filtroMesArrecadacao")) {
     $("filtroMesArrecadacao").innerHTML = MESES_2027.map((m) => `<option value="${m.nome}">${m.nome}</option>`).join("");
   }
+  atualizarVisibilidadeBancasCadastro();
 }
 
 function atualizarBannerPreview() {
@@ -391,13 +417,111 @@ function setAdminTab(tabId) {
   });
 }
 
+function mostrarNivelModulos() {
+  $("stNivelModulos")?.classList.remove("hidden");
+  $("stNivelAulasDoModulo")?.classList.add("hidden");
+  $("stNivelDetalheAula")?.classList.add("hidden");
+}
+
+function abrirModuloAluno(nomeModulo) {
+  const mod = modulosCacheAluno.find((m) => m.nome === nomeModulo);
+  if (!mod) return;
+  moduloAtivoNome = mod.nome;
+  setStudentTab("modulos");
+
+  $("stNivelModulos")?.classList.add("hidden");
+  $("stNivelDetalheAula")?.classList.add("hidden");
+  $("stNivelAulasDoModulo")?.classList.remove("hidden");
+  if ($("stModuloAtivoTitulo")) $("stModuloAtivoTitulo").textContent = mod.nome;
+
+  const alunoAtivo = isAdminPreview ? previewAsAtivo : currentProfile?.ativo === true;
+  const grid = $("stListaAulasGrid");
+  if (!grid) return;
+
+  grid.innerHTML = mod.itens
+    .map((a) => {
+      const liberada = alunoAtivo || a.gratis === true;
+      return `
+        <div class="capa-card ${liberada ? "" : "locked"}" data-open-aula="${a.id}">
+          <img class="capa-img" src="${mod.capaUrl}" alt="${escapeHtml(a.titulo)}" />
+          <div class="capa-corpo">
+            <div>
+              <h4 class="capa-titulo">${escapeHtml(a.titulo)}</h4>
+              <p class="muted">${a.gratis ? "Aula gratuita" : "Turma completa"}</p>
+            </div>
+            <span class="badge ${liberada ? "ativo" : "degustacao"}">${liberada ? "Abrir aula" : "Bloqueada"}</span>
+          </div>
+        </div>`;
+    })
+    .join("");
+
+  grid.querySelectorAll("[data-open-aula]").forEach((card) =>
+    card.addEventListener("click", () => abrirDetalheAula(mod.nome, card.dataset.openAula))
+  );
+}
+
+function abrirDetalheAula(nomeModulo, aulaId) {
+  const modIdx = modulosCacheAluno.findIndex((m) => m.nome === nomeModulo);
+  if (modIdx === -1) return;
+  const mod = modulosCacheAluno[modIdx];
+  const aulaIdx = mod.itens.findIndex((a) => a.id === aulaId);
+  if (aulaIdx === -1) return;
+
+  const aula = mod.itens[aulaIdx];
+  const alunoAtivo = isAdminPreview ? previewAsAtivo : currentProfile?.ativo === true;
+  if (!alunoAtivo && aula.gratis !== true) {
+    alert("Esta aula está bloqueada no modo Degustação.");
+    return;
+  }
+
+  moduloAtivoNome = mod.nome;
+  aulaAtivaId = aula.id;
+  $("stNivelModulos")?.classList.add("hidden");
+  $("stNivelAulasDoModulo")?.classList.add("hidden");
+  $("stNivelDetalheAula")?.classList.remove("hidden");
+
+  const yt = safeUrl(aula.youtubeUrl);
+  const pdf = safeUrl(aula.pdfUrl);
+  const resumo = safeUrl(aula.resumoPdfUrl);
+  const box = $("stDetalheAulaConteudo");
+  if (box) {
+    box.innerHTML = `
+      <h2>${escapeHtml(aula.titulo)}</h2>
+      <p class="muted" style="margin-bottom:10px;">Módulo: ${escapeHtml(mod.nome)}${aula.gratis ? " • Gratuita" : ""}</p>
+      <div class="actions">
+        ${yt ? `<a class="btn-link" href="${yt}" target="_blank" rel="noopener">Assistir aula</a>` : ""}
+        ${pdf ? `<a class="btn-link secondary" href="${pdf}" target="_blank" rel="noopener">Lista (PDF)</a>` : ""}
+        ${resumo ? `<a class="btn-link secondary" href="${resumo}" target="_blank" rel="noopener">Resumo (PDF)</a>` : ""}
+      </div>
+    `;
+  }
+
+  // Botão inteligente: Próxima aula OU Ir para o próximo módulo
+  const btnProx = $("btnProximaAulaHierarquia");
+  if (btnProx) {
+    const proxAula = mod.itens[aulaIdx + 1];
+    const proxMod = modulosCacheAluno[modIdx + 1];
+    btnProx.classList.remove("hidden");
+
+    if (proxAula) {
+      btnProx.textContent = "Próxima aula →";
+      btnProx.onclick = () => abrirDetalheAula(mod.nome, proxAula.id);
+    } else if (proxMod && proxMod.itens.length > 0) {
+      btnProx.textContent = `Ir para o próximo módulo (${proxMod.nome}) →`;
+      btnProx.onclick = () => abrirModuloAluno(proxMod.nome);
+    } else {
+      btnProx.textContent = "Voltar aos Módulos";
+      btnProx.onclick = mostrarNivelModulos;
+    }
+  }
+}
+
 async function alternarVisaoAdminAluno() {
   if (!currentProfile || currentProfile.role !== "admin") return;
   isAdminPreview = !isAdminPreview;
 
   if (isAdminPreview) {
-    // Sempre inicia em modo Degustação
-    previewAsAtivo = false;
+    previewAsAtivo = false; // sempre inicia em Degustação
     previewProgresso = { aula: [], lista: [], resumo: [], acertosLista: {}, xpSemana: 0, metasConcluidas: [] };
     setStudentTab("visao-geral");
     atualizarBannerPreview();
@@ -414,10 +538,13 @@ async function alternarVisaoAdminAluno() {
   }
 }
 
-async function uploadCapaSeHouver(fileInputId, pasta) {
-  const file = $(fileInputId)?.files?.[0];
+async function uploadCapaModuloSeHouver() {
+  const file = $("moduloCapaFile")?.files?.[0];
   if (!file) return "";
-  const storageRef = ref(storage, `capas/${pasta}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`);
+  if (file.size > MAX_CAPA_BYTES) {
+    throw new Error(`A capa do módulo deve ter no máximo 500 KB (enviada: ${Math.round(file.size / 1024)} KB).`);
+  }
+  const storageRef = ref(storage, `capas/modulos/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`);
   await uploadBytes(storageRef, file);
   return await getDownloadURL(storageRef);
 }
@@ -443,13 +570,37 @@ function atualizarListaModulosUI(aulasExistentes = []) {
   }
 }
 
+async function loadRankingAluno() {
+  const listaEl = $("stRankingLista");
+  if (!listaEl) return;
+  const snap = await getDocs(collection(db, "ranking"));
+  // Admin nunca entra no ranking
+  const rows = snap.docs
+    .map((d) => ({ id: d.id, ...d.data() }))
+    .filter((r) => r.role !== "admin" && r.id !== currentProfile?.uid);
+  rows.sort((a, b) => (b.xpSemana || 0) - (a.xpSemana || 0));
+
+  listaEl.innerHTML =
+    rows
+      .map(
+        (r, i) => `
+        <div class="ranking-item">
+          <div><span class="ranking-pos">#${i + 1}</span> <strong>${escapeHtml(r.nome || "Aluno")}</strong></div>
+          <span class="badge xp">${r.xpSemana || 0} XP</span>
+        </div>`
+      )
+      .join("") || `<p class="muted">Ranking sem alunos pontuando ainda.</p>`;
+}
+
 async function loadStudentData() {
   const alunoAtivo = isAdminPreview ? previewAsAtivo : currentProfile?.ativo === true;
   const turmasAluno = isAdminPreview ? [previewTurma] : normalizarTurmasUsuario(currentProfile);
   const prog = isAdminPreview ? previewProgresso : getProgressoDetalhado(currentProfile);
 
   if ($("stTurmasInfo")) {
-    $("stTurmasInfo").innerHTML = `<strong>Turma(s):</strong> ${turmasAluno.join(" • ")}`;
+    const bancas = isAdminPreview ? [] : normalizarBancasUsuario(currentProfile);
+    const txtBancas = bancas.length ? ` • Bancas: ${bancas.join(", ")}` : "";
+    $("stTurmasInfo").innerHTML = `<strong>Turma(s):</strong> ${turmasAluno.join(" • ")}${txtBancas}`;
   }
 
   const bannerStatus = $("stStatusBanner");
@@ -488,6 +639,7 @@ async function loadStudentData() {
   const todasAulas = aulasSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
   const aulasDaTurma = todasAulas.filter((a) => normalizarTurmasAula(a).some((t) => turmasAluno.includes(t)));
   const modulos = agruparPorModulo(aulasDaTurma);
+  modulosCacheAluno = modulos;
 
   const renderCardsModulos = (containerId) => {
     const grid = $(containerId);
@@ -498,7 +650,7 @@ async function loadStudentData() {
           const temGratis = m.itens.some((a) => a.gratis === true);
           const bloqueado = !alunoAtivo && !temGratis;
           return `
-            <div class="capa-card ${bloqueado ? "locked" : ""}">
+            <div class="capa-card ${bloqueado ? "locked" : ""}" data-open-mod="${escapeHtml(m.nome)}">
               <img class="capa-img" src="${m.capaUrl}" alt="${escapeHtml(m.nome)}" />
               <div class="capa-corpo">
                 <div>
@@ -512,10 +664,15 @@ async function loadStudentData() {
             </div>`;
         })
         .join("") || `<p class="muted">Nenhum módulo disponível para ${escapeHtml(turmasAluno.join(", "))}.</p>`;
+
+    grid.querySelectorAll("[data-open-mod]").forEach((card) =>
+      card.addEventListener("click", () => abrirModuloAluno(card.dataset.openMod))
+    );
   };
 
   renderCardsModulos("stVisaoModulosGrid");
   renderCardsModulos("stListaModulosGrid");
+  await loadRankingAluno();
 
   const modulosFechadosAtual = modulos.filter((m) =>
     m.itens.every((al) => prog.aula.includes(al.id) && prog.lista.includes(al.id) && prog.resumo.includes(al.id))
@@ -541,7 +698,6 @@ async function loadStudentData() {
   if ($("gmModulos")) $("gmModulos").textContent = `${modulosFechadosAtual}/${modulos.length}`;
   if ($("gmBar")) $("gmBar").style.width = `${pctGeral}%`;
 
-  // Em pré-visualização, não consulta pagamentos pessoais
   if (isAdminPreview || !currentUser) {
     if ($("stPagList")) {
       $("stPagList").innerHTML = `<tr><td colspan="5" class="muted">Pré-visualização ativa: cobranças reais não exibidas.</td></tr>`;
@@ -608,7 +764,6 @@ async function loadAdminData() {
                   <div>
                     <strong>${escapeHtml(a.titulo)}</strong>
                     ${a.gratis ? `<span class="badge ativo">Grátis</span>` : ""}
-                    ${a.foco ? `<span class="badge xp">${escapeHtml(a.foco)}</span>` : ""}
                     <br><span class="muted">${escapeHtml(normalizarTurmasAula(a).join(" • "))}</span>
                   </div>
                   <div class="actions">
@@ -634,13 +789,19 @@ async function loadAdminData() {
 
   const usersSnap = await getDocs(collection(db, "usuarios"));
   const alunosMap = new Map();
+  const contagemBancas = Object.fromEntries(BANCAS_GERAL.map((b) => [b, 0]));
   if ($("pagAluno")) $("pagAluno").innerHTML = "";
   if ($("adAlunosList")) $("adAlunosList").innerHTML = "";
 
   usersSnap.forEach((d) => {
     const u = d.data();
-    if (u.role === "admin") return;
+    if (u.role === "admin") return; // admin fora da lista e das estatísticas
     alunosMap.set(d.id, u);
+    const bancas = normalizarBancasUsuario(u);
+    bancas.forEach((b) => {
+      if (contagemBancas[b] !== undefined) contagemBancas[b]++;
+    });
+
     const opt = document.createElement("option");
     opt.value = d.id;
     opt.textContent = u.nome || u.email || d.id;
@@ -651,12 +812,10 @@ async function loadAdminData() {
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td><strong>${escapeHtml(u.nome)}</strong><br><span class="muted">${u.whatsapp ? formatPhone(u.whatsapp) : "Sem WhatsApp"}</span></td>
-        <td>-</td>
-        <td>${escapeHtml(normalizarTurmasUsuario(u).join(" • "))}</td>
+        <td>${escapeHtml(normalizarTurmasUsuario(u).join(" • "))}${bancas.length ? `<br><span class="muted">${escapeHtml(bancas.join(", "))}</span>` : ""}</td>
         <td>${formatDateBR(new Date(u.criadoEm || Date.now()))}</td>
         <td>${u.ultimoAcesso ? formatDateBR(new Date(u.ultimoAcesso)) : "-"}</td>
         <td><span class="badge ${isAtivo ? "ativo" : "degustacao"}">${isAtivo ? "Ativo" : "Degustação"}</span></td>
-        <td>-</td>
         <td class="actions"><button type="button" class="sm ${isAtivo ? "secondary" : "success"}">${isAtivo ? "Degustação" : "Liberar"}</button></td>`;
       tr.querySelector("button").addEventListener("click", async () => {
         await updateDoc(doc(db, "usuarios", d.id), { ativo: !isAtivo });
@@ -665,6 +824,19 @@ async function loadAdminData() {
       $("adAlunosList").appendChild(tr);
     }
   });
+
+  // Resumo de quantitativo por banca dentro da turma Geral
+  let resumoEl = $("resumoBancasGeral");
+  if (!resumoEl && $("adAlunosList")) {
+    resumoEl = document.createElement("div");
+    resumoEl.id = "resumoBancasGeral";
+    resumoEl.className = "muted";
+    resumoEl.style.marginBottom = "10px";
+    $("adAlunosList").closest("table")?.insertAdjacentElement("beforebegin", resumoEl);
+  }
+  if (resumoEl) {
+    resumoEl.innerHTML = `<strong>Bancas na turma Geral:</strong> ${BANCAS_GERAL.map((b) => `${b}: <b>${contagemBancas[b]}</b>`).join(" • ")}`;
+  }
 
   const pagSnap = await getDocs(collection(db, "pagamentos"));
   const pags = pagSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -763,7 +935,7 @@ async function carregarSessaoUsuario(user) {
       setRegisterLoading(false);
       return;
     }
-    currentProfile = snap.data();
+    currentProfile = { uid: user.uid, ...snap.data() };
     isAdminPreview = false;
     if ($("userLabel")) $("userLabel").textContent = `${currentProfile.nome || user.email} (${currentProfile.role})`;
     $("loginView")?.classList.add("hidden");
@@ -801,7 +973,8 @@ try {
   if (salvo && $("loginEmail")) $("loginEmail").value = salvo;
 } catch (_) {}
 
-// Tabs de Login / Cadastro
+$("regTurma")?.addEventListener("change", atualizarVisibilidadeBancasCadastro);
+
 $("tabLoginBtn")?.addEventListener("click", () => {
   $("tabLoginBtn").classList.add("active");
   $("tabRegisterBtn")?.classList.remove("active");
@@ -813,9 +986,9 @@ $("tabRegisterBtn")?.addEventListener("click", () => {
   $("tabLoginBtn")?.classList.remove("active");
   $("registerForm")?.classList.remove("hidden");
   $("loginForm")?.classList.add("hidden");
+  atualizarVisibilidadeBancasCadastro();
 });
 
-// Controles do "Ver como aluno" / Degustação
 $("btnPreviewStudent")?.addEventListener("click", alternarVisaoAdminAluno);
 $("btnExitPreview")?.addEventListener("click", alternarVisaoAdminAluno);
 $("btnTogglePreviewMode")?.addEventListener("click", async () => {
@@ -830,11 +1003,17 @@ $("previewTurmaSelect")?.addEventListener("change", async (e) => {
   await loadStudentData();
 });
 
-// Abas Aluno e Admin
 document.querySelectorAll("[data-st-tab]").forEach((btn) =>
   btn.addEventListener("click", () => setStudentTab(btn.dataset.stTab))
 );
 $("btnIrModulos")?.addEventListener("click", () => setStudentTab("modulos"));
+$("btnVoltarModulos")?.addEventListener("click", mostrarNivelModulos);
+$("btnVoltarTodosModulos")?.addEventListener("click", mostrarNivelModulos);
+$("btnVoltarParaModulo")?.addEventListener("click", () => {
+  if (moduloAtivoNome) abrirModuloAluno(moduloAtivoNome);
+  else mostrarNivelModulos();
+});
+
 document.querySelectorAll("[data-tab]").forEach((btn) =>
   btn.addEventListener("click", () => setAdminTab(btn.dataset.tab))
 );
@@ -865,16 +1044,21 @@ $("loginForm")?.addEventListener("submit", async (event) => {
   }
 });
 
-// Cadastro sem CPF
+// Cadastro sem CPF, com bancas clicáveis se turma == Geral
 $("registerForm")?.addEventListener("submit", async (event) => {
   event.preventDefault();
   const nome = $("regNome")?.value.trim();
   const whatsapp = cleanPhone($("regWhatsapp")?.value);
-  const turma = $("regTurma")?.value || "PSI-UFAM";
+  const turma = $("regTurma")?.value || "Geral";
+  const bancas = turma === "Geral" ? getCheckedValues("regBancasChecks") : [];
   const email = $("regEmail")?.value.trim();
   const senha = $("regSenha")?.value;
+
   if (!nome || !email || !whatsapp || (senha || "").length < 6) {
     return showLoginError("Preencha todos os campos obrigatórios (senha mín. 6 caracteres).");
+  }
+  if (turma === "Geral" && bancas.length === 0) {
+    return showLoginError("Na turma Geral, marque pelo menos um vestibular pretendido.");
   }
 
   isRegistering = true;
@@ -886,6 +1070,7 @@ $("registerForm")?.addEventListener("submit", async (event) => {
       whatsapp,
       email,
       turmas: [turma],
+      bancas,
       role: "aluno",
       ativo: false,
       progressoAula: [],
@@ -909,21 +1094,17 @@ $("registerForm")?.addEventListener("submit", async (event) => {
 $("btnAddAula")?.addEventListener("click", async () => {
   const titulo = $("aulaTitulo")?.value.trim();
   const modulo = $("aulaModulo")?.value.trim() || "Módulo Geral";
-  const foco = $("aula-foco")?.value || "PSI-UFAM";
-  const turmasSel = getCheckedTurmas("aulaTurmasChecks");
+  const turmasSel = getCheckedValues("aulaTurmasChecks");
 
   if (!titulo) return showMsg("aulaMsg", "Informe o título da aula.", "err");
   if (!turmasSel.length) return showMsg("aulaMsg", "Selecione pelo menos uma turma.", "err");
 
   try {
-    const urlAulaUp = await uploadCapaSeHouver("aulaCapaFile", "aulas");
-    const urlModUp = await uploadCapaSeHouver("moduloCapaFile", "modulos");
+    const urlModUp = await uploadCapaModuloSeHouver();
     await addDoc(collection(db, "aulas"), {
       titulo,
       modulo,
-      foco,
       turmas: turmasSel,
-      capaUrl: urlAulaUp || safeUrl($("aulaCapaUrl")?.value),
       moduloCapaUrl: urlModUp || safeUrl($("moduloCapaUrl")?.value),
       youtubeUrl: safeUrl($("aulaYoutube")?.value),
       pdfUrl: safeUrl($("aulaPdf")?.value),
